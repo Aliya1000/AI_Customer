@@ -1,10 +1,5 @@
 ﻿import re
 
-SENTIMENTS = [
-    "Happy", "Satisfied", "Neutral", "Confused",
-    "Innocuous", "Disappointed", "Frustrated", "Angry"
-]
-
 INTENT_RULES = [
     ("Refund_Request", r"\b(refund|money back|reimburse)\b"),
     ("Cancellation", r"\b(cancel|cancellation|stop my order)\b"),
@@ -15,80 +10,64 @@ INTENT_RULES = [
     ("Technical_Support", r"\b(connect|connection|not working|technical|setup|error|issue)\b"),
 ]
 
-KEYWORDS = {
-    "Angry": ["furious", "unacceptable", "worst", "ridiculous", "hate", "angry"],
-    "Frustrated": ["frustrated", "annoyed", "fed up", "still waiting", "again", "not resolved"],
-    "Disappointed": ["disappointed", "let down", "expected better"],
-    "Confused": ["confused", "don't understand", "unclear", "not sure", "what do you mean"],
-    "Satisfied": ["thank you", "thanks", "resolved", "appreciate your help", "perfect"],
-    "Happy": ["happy", "wonderful", "awesome", "excellent", "great"],
+EMOTION_KEYWORDS = {
+    "angry": ["furious", "unacceptable", "worst", "ridiculous", "hate", "angry"],
+    "frustrated": ["frustrated", "annoyed", "fed up", "still waiting", "again", "not resolved"],
+    "worried": ["worried", "concerned", "afraid", "anxious", "scared"],
+    "confused": ["confused", "don't understand", "unclear", "not sure", "what do you mean"],
+    "satisfied": ["thank you", "thanks", "resolved", "appreciate your help", "perfect", "great", "excellent"],
 }
 
 LEVELS = {
-    "Angry": 10,
-    "Frustrated": 8,
-    "Disappointed": 6,
-    "Confused": 5,
-    "Satisfied": 1,
-    "Happy": 1,
-    "Neutral": 2,
+    "angry": 10, "frustrated": 8, "worried": 6,
+    "confused": 5, "calm": 2, "satisfied": 1,
 }
 
 
 def _message_text(message):
-    return str(
-        message.get("message_text", message.get("content", ""))
-    ).strip()
+    return str(message.get("message_text", message.get("content", ""))).strip()
 
 
-def _detect_sentiment(text):
-    lowered = text.lower()
-
-    for sentiment in (
-        "Angry", "Frustrated", "Disappointed",
-        "Confused", "Satisfied", "Happy"
-    ):
-        if any(word in lowered for word in KEYWORDS[sentiment]):
-            return sentiment, LEVELS[sentiment]
-
-    return "Neutral", LEVELS["Neutral"]
+def _detect_emotion(message_text):
+    lowered = message_text.lower()
+    for emotion in ("angry", "frustrated", "worried", "confused", "satisfied"):
+        if any(word in lowered for word in EMOTION_KEYWORDS[emotion]):
+            return emotion, LEVELS[emotion]
+    return "calm", LEVELS["calm"]
 
 
 def analyze_conversation(messages):
     customer_messages = [
-        _message_text(message)
-        for message in messages
-        if str(message.get("sender", "")).lower() == "customer"
-        and _message_text(message)
+        _message_text(m) for m in messages
+        if str(m.get("sender", "")).lower() == "customer" and _message_text(m)
     ]
 
     if not customer_messages:
         return {
             "intent": "General_Inquiry",
             "sentiment": "Neutral",
-            "emotional_state": "Neutral",
+            "emotional_state": "calm",
             "frustration_level": 0,
             "satisfaction_trend": "Stable",
-            "reason": "No customer messages available.",
+            "reason": "No customer messages available for analysis.",
             "requires_escalation": False,
         }
 
     conversation = " ".join(customer_messages).lower()
-    latest_message = customer_messages[-1]
-
     intent = "General_Inquiry"
-    for name, pattern in INTENT_RULES:
+    for label, pattern in INTENT_RULES:
         if re.search(pattern, conversation):
-            intent = name
+            intent = label
             break
 
-    sentiment, frustration = _detect_sentiment(latest_message)
+    emotional_state, frustration = _detect_emotion(customer_messages[-1])
+    sentiment = (
+        "Positive" if emotional_state == "satisfied"
+        else "Negative" if emotional_state in {"worried", "frustrated", "angry"}
+        else "Neutral"
+    )
 
-    scores = [
-        _detect_sentiment(message)[1]
-        for message in customer_messages
-    ]
-
+    scores = [_detect_emotion(m)[1] for m in customer_messages]
     if len(scores) < 2:
         trend = "Stable"
     elif scores[-1] <= scores[0] - 2:
@@ -98,27 +77,22 @@ def analyze_conversation(messages):
     else:
         trend = "Stable"
 
-    escalation_words = [
-        "manager", "supervisor", "complaint",
-        "legal action", "escalate"
-    ]
-
+    escalation_terms = ("manager", "supervisor", "complaint", "legal action", "escalate")
     requires_escalation = (
-        frustration >= 8
-        or sentiment == "Angry"
-        or any(word in conversation for word in escalation_words)
+        emotional_state in {"angry", "frustrated"}
+        or frustration >= 8
+        or any(term in conversation for term in escalation_terms)
     )
 
     return {
         "intent": intent,
         "sentiment": sentiment,
-        "emotional_state": sentiment,
+        "emotional_state": emotional_state,
         "frustration_level": frustration,
         "satisfaction_trend": trend,
         "reason": (
-            f"Customer intent is {intent}. "
-            f"The latest customer message indicates {sentiment} emotion. "
-            f"Analysis considered {len(customer_messages)} customer message(s)."
+            f"Detected {intent}. Latest customer emotion: {emotional_state}. "
+            f"Analyzed {len(customer_messages)} customer message(s)."
         ),
         "requires_escalation": requires_escalation,
     }

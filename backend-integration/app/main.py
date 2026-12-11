@@ -1,4 +1,4 @@
-
+from app.agents.intent_sentiment_agent import analyze_conversation
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -116,6 +116,15 @@ class SupportMessage(Base):
         nullable=False,
         default=lambda: datetime.now(timezone.utc)
     )
+
+
+class IntentSentimentAnalysis(Base):
+    __tablename__ = "intent_sentiment_analyses"
+    analysis_id = Column(String, primary_key=True, index=True)
+    session_id = Column(String, ForeignKey("sessions.session_id"), nullable=False, index=True)
+    message_id = Column(String, nullable=True, index=True)
+    analysis_json = Column(JSON, nullable=False)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
 
 # =====================================================
@@ -399,13 +408,29 @@ def send_message(
 
         db.refresh(saved_message)
 
+        history_messages = (
+            db.query(SupportMessage)
+            .filter(SupportMessage.session_id == session_id)
+            .order_by(SupportMessage.timestamp.asc())
+            .all()
+        )
+        agent_outputs = analyze_conversation([
+            {"sender": item.sender, "message_text": item.message_text}
+            for item in history_messages
+        ])
+        analysis_record = IntentSentimentAnalysis(
+            analysis_id="ANL-" + uuid4().hex[:12],
+            session_id=session_id,
+            message_id=saved_message.message_id,
+            analysis_json=agent_outputs,
+            created_at=datetime.now(timezone.utc)
+        )
+        db.add(analysis_record)
+        db.commit()
         return {
             "saved_message": serialize_message(saved_message),
-
             "simulated_customer_reply": simulated_customer_reply,
-
-            # Actual six-agent pipeline is connected separately
-            "agent_outputs": analyze_conversation([{"sender": item.sender, "message_text": item.message_text} for item in db.query(SupportMessage).filter(SupportMessage.session_id == session_id).order_by(SupportMessage.timestamp.asc()).all()])
+            "agent_outputs": agent_outputs
         }
 
     except HTTPException:
@@ -468,7 +493,6 @@ def get_intent_sentiment(
     session_id: str,
     db: Session = Depends(get_db)
 ):
-    from app.agents.intent_sentiment_agent import analyze_conversation
 
     session = (
         db.query(SupportSession)
