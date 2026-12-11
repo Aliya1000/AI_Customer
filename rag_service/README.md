@@ -137,7 +137,7 @@ curl -X POST "http://localhost:8000/api/v1/documents/upload" \
 ### 2. Retrieve Relevant Information
 `POST /api/v1/documents/retrieve` (application/json)
 
-Rewrites the user's question to optimize Pinecone retrieval, scales dense and sparse vectors using $\alpha$, and returns ranked chunks.
+Rewrites the user's question to optimize Pinecone retrieval, scales dense and sparse vectors using $\alpha$, returns a concise grounded summary with inline citations, and includes the ranked chunks used for that summary. Summary generation uses the same configured Groq VLM model as image parsing.
 
 **Request Payload:**
 ```json
@@ -163,6 +163,7 @@ Rewrites the user's question to optimize Pinecone retrieval, scales dense and sp
   "alpha_used": 0.5,
   "top_k": 3,
   "total_retrieved": 3,
+  "summary": "Pinecone hybrid search requires the `dotproduct` index metric; the combined score is the sum of the dense and sparse dot products [rag_hybrid_architecture.md#rag_hybrid_architecture.md_chunk_2].",
   "chunks": [
     {
       "id": "rag_hybrid_architecture.md_chunk_2",

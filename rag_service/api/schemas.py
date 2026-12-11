@@ -68,13 +68,14 @@ class RetrievedChunk(BaseModel):
 
 
 class RetrieveResponse(BaseModel):
-    """Response containing retrieved relevant document passages."""
+    """Response containing an LLM summary and retrieved passages."""
     session_id: Optional[str] = Field(default=None, description="Verified backend session ID")
     original_query: str = Field(description="The user's original raw question")
     rewritten_query: str = Field(description="The reformulated query optimized for Pinecone search")
     alpha_used: float = Field(description="The alpha parameter used for vector scaling")
     top_k: int = Field(description="Number of requested items")
     total_retrieved: int = Field(description="Number of chunks retrieved")
+    summary: str = Field(description="Grounded summary with inline [source#chunk_id] citations")
     chunks: List[RetrievedChunk] = Field(description="Ranked list of relevant passages")
 
 

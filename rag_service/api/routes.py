@@ -83,7 +83,8 @@ async def upload_documents(
     description=(
         "Based on the input query, optionally rewrites the question to improve Pinecone relevance, "
         "generates dense semantic embeddings and BM25 sparse keyword vectors, "
-        "and retrieves the top-k most relevant passages. Does NOT invoke an LLM generation step."
+        "retrieves the top-k most relevant passages, and uses the configured VLM/LLM to return a "
+        "grounded summary with inline [source#chunk_id] citations."
     ),
 )
 async def retrieve_relevant_information(

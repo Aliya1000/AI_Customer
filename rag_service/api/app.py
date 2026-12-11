@@ -28,7 +28,7 @@ def create_app() -> FastAPI:
         description=(
             "Microservice providing concurrent multi-document ingestion (PDF, Markdown, TXT, JSON), "
             "LangChain parsing and recursive chunking, BM25 + dense hybrid vector storage in Pinecone, "
-            "and query-rewriting hybrid information retrieval. (LLM generation decoupled)."
+            "query-rewriting hybrid retrieval, and grounded answer summaries with inline citations."
         ),
         version="1.0.0",
         lifespan=lifespan,

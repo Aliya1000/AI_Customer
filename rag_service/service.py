@@ -20,6 +20,7 @@ from .retrieval.bm25_sparse import BM25SparseEncoder
 from .retrieval.hybrid_retriever import PineconeHybridRetriever, HybridSearchResult
 from .retrieval.query_rewriter import QueryRewriter, RewrittenQuery
 from .indexing.indexer import PineconeHybridIndexer
+from .generation.rag_chain import RAGChain
 from .api.schemas import (
     UploadResponse,
     UploadFileMetadata,
@@ -69,6 +70,13 @@ class RAGService:
 
         # 5. Query Rewriter Engine
         self.query_rewriter = QueryRewriter(use_llm_if_available=True)
+
+        # 6. Answer synthesis uses the same configured Groq VLM/LLM model as
+        # the image parser, while operating only on retrieved text passages.
+        self.answer_generator = RAGChain(
+            retriever=self.retriever,
+            structured=False,
+        )
 
     # -------------------------------------------------------------------------
     # Concurrency-safe Multi-Document Ingestion
@@ -172,7 +180,11 @@ class RAGService:
             filter_dict=request.filter,
         )
 
-        # 3. Format into Pydantic models (Note: LLM is NOT called, as requested)
+        # 3. Synthesize an answer from these exact retrieved chunks. This keeps
+        # the answer aligned with the request's query rewrite and metadata filter.
+        summary = self.answer_generator.summarize_retrieved(original_query, results)
+
+        # 4. Format the retrieved chunks into the API response.
         retrieved_chunks = [
             RetrievedChunk(
                 id=r.id,
@@ -190,6 +202,7 @@ class RAGService:
             alpha_used=alpha,
             top_k=top_k,
             total_retrieved=len(retrieved_chunks),
+            summary=summary,
             chunks=retrieved_chunks,
         )
 

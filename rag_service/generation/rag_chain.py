@@ -71,6 +71,14 @@ Answer the user's question clearly and concisely based on the following retrieve
 If the context does not provide the answer, acknowledge that honestly.
 """
 
+SUMMARY_SYSTEM_PROMPT = """You answer customer questions using only the retrieved document passages.
+Write a concise summary that directly addresses the customer's message.
+Put an inline citation after every factual claim, using exactly [source#chunk_id] from the supplied context.
+Use only source and chunk IDs present in that context. Never invent citations or supporting details.
+If the documents do not answer the question, say so clearly and do not infer an answer.
+Return only the summary text, with inline citations. Do not add a separate references section.
+"""
+
 
 class MockLLM:
     """Offline mock LLM for testing RAG execution without OpenAI API keys."""
@@ -131,10 +139,9 @@ class RAGChain:
             self.llm = llm
             self.mock_mode = False
         elif not self.mock_mode and settings.groq_api_key and ChatGroq is not None:
-            vlm_model = settings.groq_vlm_model or "qwen/qwen3.8-27b"
-            groq_model = "qwen/qwen3.8-27b" if "qwen" in vlm_model else vlm_model
             self.llm = ChatGroq(
-                model=groq_model,
+                # Use the same provider/model configuration as VLMImageParser.
+                model=settings.groq_vlm_model or "qwen/qwen3.8-27b",
                 temperature=0.0,
                 api_key=settings.groq_api_key,
             )
@@ -201,3 +208,33 @@ class RAGChain:
             "retrieved_chunks": [r.to_document() for r in retrieved_results],
             "response": parsed_output,
         }
+
+    def summarize_retrieved(
+        self,
+        question: str,
+        retrieved_results: List[HybridSearchResult],
+    ) -> str:
+        """Summarize already-retrieved chunks, preserving their citation identifiers."""
+        if not retrieved_results:
+            return "I couldn't find relevant information in the knowledge base to answer this question."
+
+        context = format_retrieved_documents(retrieved_results)
+        if self.mock_mode:
+            # Keep offline responses grounded and cite the actual retrieved chunk IDs.
+            excerpts = []
+            for result in retrieved_results[:3]:
+                excerpt = " ".join(result.content.split())
+                if len(excerpt) > 320:
+                    excerpt = excerpt[:317].rsplit(" ", 1)[0] + "..."
+                source = result.metadata.get("source", "unknown")
+                excerpts.append(f"{excerpt} [{source}#{result.id}]")
+            return " ".join(excerpts)
+
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", SUMMARY_SYSTEM_PROMPT),
+            ("human", "Customer message: {question}\n\nRetrieved documents:\n{context}"),
+        ])
+        return str((prompt | self.llm | rag_string_parser).invoke({
+            "question": question,
+            "context": context,
+        })).strip()
