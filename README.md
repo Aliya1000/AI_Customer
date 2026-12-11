@@ -1,6 +1,6 @@
-# SupportCoach AI — Multi-Agent Customer Support Coaching Suite
+# SupportCoach AI — Customer Support Assistant
 
-An enterprise-grade, microservice-based AI coaching platform designed to elevate customer support operations. SupportCoach AI assists support agents during live conversations by analyzing customer sentiment and intent, retrieving grounding knowledge via hybrid dense + sparse vector search (Pinecone & NVIDIA NIM), generating context-aware response suggestions, and evaluating agent performance in real time using a 6-Agent Hybrid Orchestration pipeline.
+An enterprise-grade, microservice-based customer support platform. During live conversations, SupportCoach AI analyzes customer intent and sentiment and retrieves grounding knowledge via hybrid dense + sparse vector search (Pinecone & NVIDIA NIM).
 
 ---
 
@@ -18,7 +18,7 @@ An enterprise-grade, microservice-based AI coaching platform designed to elevate
 |                                              BACKEND MICROSERVICE (:8000)                                             |
 |                                                                                                                       |
 |  * FastAPI ASGI Application & Static Screen Routing (/dashboard, /live-console, /session-config, etc.)                 |
-|  * 6-Agent Hybrid Coaching Pipeline (Supervisor, Query Analysis, RAG, Product Info, Response Gen, Coaching)          |
+|  * Query Analysis and Knowledge Retrieval (RAG)                                                                      |
 |  * LLM Provider Cascade: Groq (qwen/qwen3.8-27b) -> OpenAI -> Anthropic -> Gemini                                     |
 |  * Supabase Client: PostgreSQL Relational Repositories & S3 Storage                                                   |
 |  * Session Verification Authority (GET /api/sessions/{session_id}/verify)                                            |
@@ -144,7 +144,7 @@ AI_customer/
 ├── frontend/                               # Frontend Web Client
 │   ├── index.html                          # Root entrypoint (redirects to /dashboard)
 │   ├── dashboard.html                      # Executive KPI metrics & overview
-│   ├── live-console.html                   # Real-time interactive 6-Agent coaching console
+│   ├── live-console.html                   # Live conversation, query analysis, and knowledge retrieval
 │   ├── session-config.html                 # Simulator & manual session configuration screen
 │   ├── session-history.html                # Searchable conversation log & filter screen
 │   ├── knowledge-base.html                 # RAG document management & ingestion screen
@@ -320,7 +320,7 @@ Once both servers are running:
 
 | Service / Interface | URL | Purpose |
 | :--- | :--- | :--- |
-| **Live Support Console** | [http://0.0.0.0:8000/live-console](http://0.0.0.0:8000/live-console) | Real-time chat & 6-Agent AI coaching UI |
+| **Live Support Console** | [http://0.0.0.0:8000/live-console](http://0.0.0.0:8000/live-console) | Real-time chat, query analysis, and knowledge retrieval |
 | **Executive Dashboard** | [http://0.0.0.0:8000/dashboard](http://0.0.0.0:8000/dashboard) | Conversation metrics, resolution rates, CSAT |
 | **Session Configurator** | [http://0.0.0.0:8000/session-config](http://0.0.0.0:8000/session-config) | Launch simulator scenarios & personas |
 | **Knowledge Base (RAG)** | [http://0.0.0.0:8000/knowledge-base](http://0.0.0.0:8000/knowledge-base) | Upload support PDFs, manuals & images |
@@ -376,11 +376,11 @@ uv run pytest
          | 5. Synthesize grounded context using Groq LLM
          v
 [Backend Service:8000]
-         | 6. Executes 6-Agent Coaching Pipeline (Groq Qwen 3.8)
-         | 7. Persists messages & coaching metrics to Supabase
+         | 6. Runs query analysis and knowledge retrieval synthesis
+         | 7. Persists session messages to Supabase
          v
 [Browser Client]
-         | 8. Renders updated chat bubble, agent cards & suggested response
+         | 8. Renders updated chat bubble, analysis, and retrieved knowledge
 ```
 
 ---

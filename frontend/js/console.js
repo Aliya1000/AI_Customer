@@ -9,7 +9,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const sendBtn = document.getElementById('sendMsgBtn');
 
   let activeSessionId = new URLSearchParams(window.location.search).get('session_id');
-  let lastSuggestedReply = '';
 
   function renderMessages(messages) {
     document.getElementById('msgCountBadge').textContent = `${messages.length} msgs`;
@@ -34,45 +33,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function renderAgentOutputs(outputs) {
     if (!outputs) return;
-    const supervisor = outputs.supervisor || {};
     const query_analysis = outputs.query_analysis || {};
     const knowledge_retrieval = outputs.knowledge_retrieval || {};
-    const product_information = outputs.product_information || {};
-    const response_generation = outputs.response_generation || {};
-    const evaluation_and_coaching = outputs.evaluation_and_coaching || {};
 
-    // 1. Supervisor
-    document.getElementById('supStatus').textContent = supervisor.status || 'Completed';
-    document.getElementById('supPattern').textContent = supervisor.active_pattern || 'Hybrid Orchestration';
-
-    // 2. Query Analysis
+    // Query Analysis
     document.getElementById('qaIntent').textContent = query_analysis.intent || '—';
     document.getElementById('qaSentiment').textContent = query_analysis.sentiment || '—';
     document.getElementById('qaSummary').textContent = query_analysis.summary || '—';
 
-    // 3. Knowledge Retrieval
+    // Knowledge Retrieval
     document.getElementById('krSummary').textContent = knowledge_retrieval.summary || '—';
-
-    // 4. Product Info
-    document.getElementById('piSummary').innerHTML = `
-      <strong>${escapeHTML(product_information.product_name || '')}</strong><br/>
-      <span>${escapeHTML(product_information.warranty_status || '')}</span>
-    `;
-
-    // 5. Response Generation
-    lastSuggestedReply = response_generation.suggested_response || '';
-    document.getElementById('rgSuggested').textContent = lastSuggestedReply || 'No suggestion available.';
-
-    // 6. Evaluation & Coaching
-    document.getElementById('ecScore').textContent = `${evaluation_and_coaching.evaluation_score ?? '—'}/100`;
-    const tips = evaluation_and_coaching.tips || [];
-    document.getElementById('ecTips').innerHTML = tips.map((t) => `<li>${escapeHTML(t)}</li>`).join('');
-
-    // Right Panel
-    document.getElementById('rightProductBox').innerHTML = `
-      <strong>${escapeHTML(product_information.product_name || '')}</strong>
-      <p class="kb-snippet" style="margin-top:4px;">${escapeHTML(product_information.product_description || '')}</p>
-    `;
 
     const articles = knowledge_retrieval.articles || [];
     document.getElementById('rightArticlesList').innerHTML = articles.map((a) => `
@@ -118,13 +88,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       showToast(`Failed to load session: ${err.message}`, 'error');
     }
   }
-
-  document.getElementById('useSuggestedBtn').addEventListener('click', () => {
-    if (lastSuggestedReply) {
-      msgInput.value = lastSuggestedReply;
-      msgInput.focus();
-    }
-  });
 
   async function handleSendMessage() {
     const text = msgInput.value.trim();

@@ -110,13 +110,11 @@ agent_outputs_parser = PydanticOutputParser(pydantic_object=AgentOutputs)
 coaching_report_parser = PydanticOutputParser(pydantic_object=CoachingReportCreate)
 
 
-# AgentOutputs Prompt
+# Query analysis and knowledge retrieval prompt
 AGENT_OUTPUTS_PROMPT = ChatPromptTemplate.from_messages([
     ("system", (
-        "You are an expert AI customer support supervisor and coaching engine.\n"
-        "You analyze customer support interactions in real time to guide support agents.\n"
-        "You synthesize session metadata, product catalog details, retrieved knowledge documentation, "
-        "and conversation history into a unified 6-agent structured analysis.\n\n"
+        "You analyze customer support conversations and retrieved knowledge.\n"
+        "Return only query analysis and relevant knowledge retrieval information.\n\n"
         "You MUST return a single valid JSON object strictly matching the required schema.\n"
         "Do not include any conversational filler, markdown formatting, or text outside the JSON object."
     )),
@@ -128,9 +126,6 @@ AGENT_OUTPUTS_PROMPT = ChatPromptTemplate.from_messages([
         "- Customer Scenario: {customer_scenario}\n"
         "- Customer Persona: {persona}\n"
         "- Emotional Progression: {emotional_progression}\n\n"
-        "### Product Catalog Information:\n"
-        "- Category: {product_category}\n"
-        "- Description: {product_description}\n\n"
         "### Retrieved Knowledge Base Context (RAG):\n"
         "{rag_context}\n\n"
         "### Conversation Transcript:\n"

@@ -44,7 +44,7 @@
           <button class="mobile-menu-btn" id="sidebarToggle" type="button">☰</button>
           <div>
             <h1 class="page-title">Live Support Console</h1>
-            <p class="page-subtitle">Real-time customer conversation with 6-Agent Hybrid Coaching</p>
+          <p class="page-subtitle">Real-time customer conversation analysis and knowledge retrieval</p>
           </div>
         </div>
         <div class="topbar-actions">
@@ -61,12 +61,12 @@
             <span>Product: <strong id="bannerProduct">—</strong></span>
             <span>Persona: <strong id="bannerPersona">—</strong></span>
           </div>
-          <span class="badge badge-info" id="agentPipelineBadge">Supervisor Ready</span>
+          <span class="badge badge-info" id="agentPipelineBadge">AI Analysis Ready</span>
         </div>
 
         <div id="agentLoadingIndicator" class="loading-banner hidden" style="margin-bottom:12px;">
           <span class="spinner"></span>
-          <span>Supervisor Agent coordinating Query Analysis, RAG Retrieval, Product Info, Response & Evaluation Agents...</span>
+          <span>Analyzing the conversation and retrieving relevant knowledge...</span>
         </div>
 
         <div class="console-grid">
@@ -89,26 +89,17 @@
             </form>
           </section>
 
-          <!-- MIDDLE PANEL: AI Coaching (6 Agents) -->
+          <!-- MIDDLE PANEL: Query and knowledge analysis -->
           <section class="console-panel">
             <div class="panel-header">
-              <h3>AI Coaching (6 Agents)</h3>
-              <span class="badge badge-info" id="aiOrchestrationBadge">AI Orchestration</span>
+              <h3>AI Analysis</h3>
+              <span class="badge badge-info" id="aiOrchestrationBadge">Conversation + RAG</span>
             </div>
             <div class="panel-body">
-              <!-- 1. Supervisor Agent -->
+              <!-- Query Analysis -->
               <div class="agent-card">
                 <div class="agent-card-header">
-                  <span class="agent-title">1. Supervisor Agent</span>
-                  <span class="badge badge-success" id="supStatus">Idle</span>
-                </div>
-                <div class="agent-content" id="supPattern">Waiting for conversation turn...</div>
-              </div>
-
-              <!-- 2. Query Analysis Agent -->
-              <div class="agent-card">
-                <div class="agent-card-header">
-                  <span class="agent-title">2. Query Analysis Agent</span>
+                  <span class="agent-title">Query Analysis</span>
                 </div>
                 <div class="agent-content">
                   <div class="agent-kv"><span>Intent:</span><strong id="qaIntent">—</strong></div>
@@ -117,55 +108,23 @@
                 </div>
               </div>
 
-              <!-- 3. Knowledge Retrieval Agent -->
+              <!-- Knowledge Retrieval -->
               <div class="agent-card">
                 <div class="agent-card-header">
-                  <span class="agent-title">3. Knowledge Retrieval Agent (RAG)</span>
+                  <span class="agent-title">Knowledge Retrieval (RAG)</span>
                 </div>
                 <div class="agent-content" id="krSummary">—</div>
-              </div>
-
-              <!-- 4. Product Information Agent -->
-              <div class="agent-card">
-                <div class="agent-card-header">
-                  <span class="agent-title">4. Product Information Agent</span>
-                </div>
-                <div class="agent-content" id="piSummary">—</div>
-              </div>
-
-              <!-- 5. Response Generation Agent -->
-              <div class="agent-card">
-                <div class="agent-card-header">
-                  <span class="agent-title">5. Response Generation Agent</span>
-                  <button type="button" class="btn btn-secondary btn-sm" id="useSuggestedBtn">Use Suggested</button>
-                </div>
-                <div class="suggested-box" id="rgSuggested">Suggested reply will appear here...</div>
-              </div>
-
-              <!-- 6. Evaluation & Coaching Agent -->
-              <div class="agent-card">
-                <div class="agent-card-header">
-                  <span class="agent-title">6. Evaluation & Coaching Agent</span>
-                  <span class="score-pill" id="ecScore">—/100</span>
-                </div>
-                <ul class="step-list" id="ecTips">
-                  <li>Send a message to receive coaching evaluation.</li>
-                </ul>
               </div>
             </div>
           </section>
 
-          <!-- RIGHT PANEL: Knowledge & Product Information -->
+          <!-- RIGHT PANEL: Retrieved knowledge -->
           <section class="console-panel">
             <div class="panel-header">
-              <h3>Knowledge & Product Info</h3>
+              <h3>Retrieved Knowledge</h3>
               <span class="badge badge-info">RAG Context</span>
             </div>
             <div class="panel-body">
-              <div>
-                <h4 style="font-size:0.84rem; margin-bottom:6px;">Product Details</h4>
-                <div class="kb-item" id="rightProductBox">—</div>
-              </div>
               <div>
                 <h4 style="font-size:0.84rem; margin-bottom:6px;">Retrieved KB Articles & Sources</h4>
                 <div id="rightArticlesList" style="display:flex; flex-direction:column; gap:8px;">—</div>

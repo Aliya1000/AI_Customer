@@ -4,13 +4,9 @@ from typing import Any, List, Optional
 from backend.app.schemas.agent_outputs import (
     AgentOutputs,
     Article,
-    EvaluationAndCoachingOutput,
     FAQ,
     KnowledgeRetrievalOutput,
-    ProductInformationOutput,
     QueryAnalysisOutput,
-    ResponseGenerationOutput,
-    SupervisorOutput,
 )
 from backend.app.schemas.report import CoachingReportResponse
 
@@ -79,7 +75,6 @@ def generate_mock_agent_outputs(
     Analyzes session metadata, dialogue history, and retrieved knowledge context.
     """
     product_name = _get_field(session, "product_name") or "Product"
-    product_context = _get_field(session, "product_context") or ""
     customer_scenario = _get_field(session, "customer_scenario") or "General product inquiry"
     persona = _get_field(session, "persona") or "Patient"
     progression = _get_field(session, "emotional_progression") or "stable"
@@ -88,28 +83,17 @@ def generate_mock_agent_outputs(
     msgs = messages or []
     employee_turns = sum(1 for m in msgs if (_get_field(m, "sender") or _get_field(m, "role", "")).lower() == "employee")
     latest_msg_text = ""
-    latest_employee_text = ""
 
     for m in reversed(msgs):
-        sender = (_get_field(m, "sender") or _get_field(m, "role", "")).lower()
         txt = _get_field(m, "message_text") or _get_field(m, "text") or _get_field(m, "content", "")
         if not latest_msg_text and txt:
             latest_msg_text = txt
-        if not latest_employee_text and sender == "employee" and txt:
-            latest_employee_text = txt
 
     reference_text = latest_msg_text or customer_scenario
     intent = _detect_intent(reference_text)
     sentiment = _detect_sentiment(persona, progression, employee_turns, reference_text)
 
-    # 1. Supervisor Output
-    supervisor = SupervisorOutput(
-        status="Completed",
-        active_pattern="Context-Aware LLM + RAG Retrieval",
-        agents_completed=6,
-    )
-
-    # 2. Query Analysis Output
+    # Query Analysis Output
     snippet = reference_text.replace("\n", " ")
     if len(snippet) > 80:
         snippet = snippet[:77] + "..."
@@ -119,7 +103,7 @@ def generate_mock_agent_outputs(
         sentiment=sentiment,
     )
 
-    # 3. Knowledge Retrieval Output
+    # Knowledge Retrieval Output
     articles: List[Article] = []
     if rag_context:
         for chunk in rag_context:
@@ -179,101 +163,9 @@ def generate_mock_agent_outputs(
         troubleshooting_steps=troubleshooting_steps,
     )
 
-    # 4. Product Information Output
-    if product:
-        prod_name = _get_field(product, "product_name") or product_name
-        prod_cat = _get_field(product, "product_category") or "Audio & Electronics"
-        prod_desc = _get_field(product, "product_description") or product_context or f"Premium {product_name}."
-    else:
-        prod_name = product_name
-        prod_cat = "Audio & Electronics"
-        prod_desc = product_context or f"High-performance {product_name} equipped with active noise cancellation and ergonomic fit."
-
-    product_information = ProductInformationOutput(
-        product_name=prod_name,
-        product_category=prod_cat,
-        product_description=prod_desc,
-        warranty_status="Active — Covered under 1-Year Limited Warranty (Eligible for Replacement)",
-    )
-
-    # 5. Response Generation Output
-    if intent == "Hardware Defect / Replacement":
-        suggested = (
-            f"I am truly sorry to hear that your {product_name} has a defect. "
-            f"That is certainly not the standard of quality we aim to provide. "
-            f"I would be glad to arrange a replacement for you immediately under our express warranty. "
-            f"Could you please confirm your order number and current shipping address so I can generate a prepaid return label?"
-        )
-    elif intent == "Billing / Refund Request":
-        suggested = (
-            f"I completely understand your concern regarding billing for your {product_name}. "
-            f"I can review your transaction right away and initiate a full refund. "
-            f"Could you please share your order or invoice number so I can pull up the account?"
-        )
-    elif intent == "Software / Connectivity Issue":
-        suggested = (
-            f"Thank you for contacting support regarding your {product_name}. "
-            f"Connectivity issues can be frustrating, but we can often fix this with a 10-second factory reset. "
-            f"Let's walk through the reset together, or if you prefer, I can verify your firmware version."
-        )
-    elif intent == "Product Setup / Usage Guidance":
-        suggested = (
-            f"Hello! I would be delighted to guide you through setting up your {product_name}. "
-            f"Let's take it step by step. To begin, have you plugged the device in until the indicator turns solid white?"
-        )
-    else:
-        suggested = (
-            f"Hello! Thank you for reaching out to customer support. "
-            f"I would be more than happy to help you with your {product_name}. "
-            f"Could you provide your order number or tell me a bit more about what you need assistance with today?"
-        )
-
-    response_generation = ResponseGenerationOutput(
-        suggested_response=suggested,
-    )
-
-    # 6. Evaluation and Coaching Output
-    # Evaluate employee response if present, else baseline readiness
-    base_score = 75
-    tips: List[str] = []
-
-    if latest_employee_text:
-        emp_lower = latest_employee_text.lower()
-        has_empathy = any(w in emp_lower for w in ["sorry", "apologize", "understand", "pleasure", "glad", "hear that"])
-        has_action = any(w in emp_lower for w in ["replace", "refund", "order", "label", "steps", "tracking", "verify", "check", "fix"])
-        
-        if has_empathy:
-            base_score += 10
-            tips.append("Excellent empathetic phrasing demonstrated.")
-        else:
-            base_score -= 5
-            tips.append("Incorporate an explicit apology or empathy statement to acknowledge the customer's frustration.")
-            
-        if has_action:
-            base_score += 10
-            tips.append("Clear actionable resolution steps provided.")
-        else:
-            tips.append("Specify clear next steps and timeline for the customer.")
-    else:
-        base_score = 80
-        tips = [
-            "Greet the customer warmly and validate their concerns immediately.",
-            "Offer a proactive resolution timeline to minimize anxiety.",
-        ]
-
-    evaluation_score = min(max(base_score, 0), 100)
-    evaluation_and_coaching = EvaluationAndCoachingOutput(
-        evaluation_score=evaluation_score,
-        tips=tips,
-    )
-
     return AgentOutputs(
-        supervisor=supervisor,
         query_analysis=query_analysis,
         knowledge_retrieval=knowledge_retrieval,
-        product_information=product_information,
-        response_generation=response_generation,
-        evaluation_and_coaching=evaluation_and_coaching,
     )
 
 

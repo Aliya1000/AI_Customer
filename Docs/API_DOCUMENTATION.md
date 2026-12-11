@@ -9,7 +9,7 @@
 ## 1. Sessions
 
 ### `POST /api/sessions`
-Creates a new coaching session in SQL and initializes the Supervisor Agent.
+Creates a new support session in SQL.
 
 **Request Body:**
 ```json
@@ -49,7 +49,7 @@ Returns session metadata + latest AI agent snapshot (if available).
 ## 2. Messages & Hybrid AI Agent Pipeline
 
 ### `POST /api/sessions/{id}/messages`
-Saves a message (`employee` or `customer`), triggers the **Supervisor Agent** (running Query Analysis, Knowledge Retrieval, Product Info, Response Generation, and Evaluation & Coaching), and returns the saved message along with all 6 agent outputs.
+Saves a message (`employee` or `customer`), runs query analysis and knowledge retrieval, and returns those two output sections with the saved message.
 
 **Request Body:**
 ```json
@@ -77,11 +77,6 @@ Saves a message (`employee` or `customer`), triggers the **Supervisor Agent** (r
     "timestamp": "2026-11-21T14:35:04Z"
   },
   "agent_outputs": {
-    "supervisor": {
-      "status": "Completed",
-      "active_pattern": "Hybrid (Supervisor -> Parallel [Query + RAG + Product] -> Sequential [Response -> Evaluation])",
-      "agents_completed": 6
-    },
     "query_analysis": {
       "summary": "Customer received physically damaged hardware with ANC defect.",
       "intent": "Warranty Replacement Request",
@@ -104,22 +99,6 @@ Saves a message (`employee` or `customer`), triggers the **Supervisor Agent** (r
         "Confirm order ID and photo of crack",
         "Issue prepaid RMA return label",
         "Dispatch express replacement unit"
-      ]
-    },
-    "product_information": {
-      "product_name": "AeroSound Pro ANC Headphones",
-      "product_category": "Audio / Wireless Headphones",
-      "product_description": "Flagship Bluetooth 5.3 ANC headphones with 1-year hardware warranty.",
-      "warranty_status": "Eligible for Express DOA Replacement"
-    },
-    "response_generation": {
-      "suggested_response": "Your express replacement ships within 24 hours once we receive a photo of the earcup, and arrives in 2 business days at no cost."
-    },
-    "evaluation_and_coaching": {
-      "evaluation_score": 88,
-      "tips": [
-        "Great empathy in the opening sentence.",
-        "Include expected shipping timeline to reduce follow-up anxiety."
       ]
     }
   }

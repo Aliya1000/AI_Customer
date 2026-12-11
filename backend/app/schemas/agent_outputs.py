@@ -14,12 +14,6 @@ class FAQ(BaseModel):
     answer: str
 
 
-class SupervisorOutput(BaseModel):
-    status: str = "Completed"
-    active_pattern: str = "Context-Aware LLM + RAG Retrieval"
-    agents_completed: int = 6
-
-
 class QueryAnalysisOutput(BaseModel):
     summary: str
     intent: str
@@ -33,26 +27,6 @@ class KnowledgeRetrievalOutput(BaseModel):
     troubleshooting_steps: List[str] = Field(default_factory=list)
 
 
-class ProductInformationOutput(BaseModel):
-    product_name: str
-    product_category: str
-    product_description: str
-    warranty_status: str
-
-
-class ResponseGenerationOutput(BaseModel):
-    suggested_response: str
-
-
-class EvaluationAndCoachingOutput(BaseModel):
-    evaluation_score: int = Field(ge=0, le=100)
-    tips: List[str] = Field(default_factory=list)
-
-
 class AgentOutputs(BaseModel):
-    supervisor: SupervisorOutput
     query_analysis: QueryAnalysisOutput
     knowledge_retrieval: KnowledgeRetrievalOutput
-    product_information: ProductInformationOutput
-    response_generation: ResponseGenerationOutput
-    evaluation_and_coaching: EvaluationAndCoachingOutput

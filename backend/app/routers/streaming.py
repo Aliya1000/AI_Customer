@@ -73,12 +73,8 @@ async def stream_session_response(session_id: str):
         yield f"event: typing\ndata: {json.dumps({'status': 'typing', 'sender': 'customer'})}\n\n"
         await asyncio.sleep(0.3)
 
-        # 2. Extract suggested response text to stream
-        suggested = ""
-        if session.agent_outputs and session.agent_outputs.response_generation:
-            suggested = session.agent_outputs.response_generation.suggested_response
-        if not suggested:
-            suggested = "I understand your concern and I am here to help resolve your issue."
+        # 2. Stream a neutral placeholder while generated reply suggestions are disabled.
+        suggested = "I understand your concern and I am here to help resolve your issue."
 
         # 3. Tokenize by words and stream with slight jitter
         words = suggested.split(" ")
@@ -107,7 +103,7 @@ async def stream_session_response(session_id: str):
 async def websocket_session_endpoint(websocket: WebSocket, session_id: str):
     """
     Bi-directional WebSocket for real-time typing indicators, messaging,
-    and supervisor coaching synchronization.
+    and live session updates.
     """
     await manager.connect(session_id, websocket)
     try:

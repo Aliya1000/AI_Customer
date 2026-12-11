@@ -23,13 +23,9 @@ from backend.app.llm.prompts import (
 from backend.app.schemas.agent_outputs import (
     AgentOutputs,
     Article,
-    EvaluationAndCoachingOutput,
     FAQ,
     KnowledgeRetrievalOutput,
-    ProductInformationOutput,
     QueryAnalysisOutput,
-    ResponseGenerationOutput,
-    SupervisorOutput,
 )
 from backend.app.schemas.report import CoachingReportResponse
 
@@ -65,21 +61,7 @@ def _clean_content(content: Any) -> str:
 
 def _sanitize_agent_outputs_dict(raw: Dict[str, Any]) -> AgentOutputs:
     """Sanitizes raw parsed dictionary into valid AgentOutputs satisfying all bounds."""
-    # 1. Supervisor
-    sup_raw = raw.get("supervisor") or {}
-    try:
-        raw_agents = sup_raw.get("agents_completed")
-        agents_completed = int(raw_agents if raw_agents is not None else 6)
-    except (ValueError, TypeError):
-        agents_completed = 6
-
-    supervisor = SupervisorOutput(
-        status=str(sup_raw.get("status") or "Completed"),
-        active_pattern=str(sup_raw.get("active_pattern") or "Context-Aware LLM + RAG Retrieval"),
-        agents_completed=agents_completed,
-    )
-
-    # 2. Query Analysis
+    # Query Analysis
     qa_raw = raw.get("query_analysis") or {}
     query_analysis = QueryAnalysisOutput(
         summary=str(qa_raw.get("summary") or ""),
@@ -87,7 +69,7 @@ def _sanitize_agent_outputs_dict(raw: Dict[str, Any]) -> AgentOutputs:
         sentiment=str(qa_raw.get("sentiment") or "Neutral / Inquiring"),
     )
 
-    # 3. Knowledge Retrieval
+    # Knowledge Retrieval
     kr_raw = raw.get("knowledge_retrieval") or {}
     articles: List[Article] = []
     articles_raw = kr_raw.get("articles") or []
@@ -125,43 +107,9 @@ def _sanitize_agent_outputs_dict(raw: Dict[str, Any]) -> AgentOutputs:
         troubleshooting_steps=troubleshooting_steps,
     )
 
-    # 4. Product Information
-    pi_raw = raw.get("product_information") or {}
-    product_information = ProductInformationOutput(
-        product_name=str(pi_raw.get("product_name") or ""),
-        product_category=str(pi_raw.get("product_category") or "Audio & Electronics"),
-        product_description=str(pi_raw.get("product_description") or ""),
-        warranty_status=str(pi_raw.get("warranty_status") or "Active — 1-Year Limited Warranty"),
-    )
-
-    # 5. Response Generation
-    rg_raw = raw.get("response_generation") or {}
-    response_generation = ResponseGenerationOutput(
-        suggested_response=str(rg_raw.get("suggested_response") or ""),
-    )
-
-    # 6. Evaluation and Coaching
-    ec_raw = raw.get("evaluation_and_coaching") or {}
-    try:
-        raw_score = ec_raw.get("evaluation_score")
-        score_val = int(raw_score if raw_score is not None else 80)
-    except (ValueError, TypeError):
-        score_val = 80
-    evaluation_score = min(max(score_val, 0), 100)
-    tips = [str(t) for t in (ec_raw.get("tips") or []) if t]
-
-    evaluation_and_coaching = EvaluationAndCoachingOutput(
-        evaluation_score=evaluation_score,
-        tips=tips,
-    )
-
     return AgentOutputs(
-        supervisor=supervisor,
         query_analysis=query_analysis,
         knowledge_retrieval=knowledge_retrieval,
-        product_information=product_information,
-        response_generation=response_generation,
-        evaluation_and_coaching=evaluation_and_coaching,
     )
 
 
@@ -385,8 +333,8 @@ class FallbackLLMService:
         product: Optional[Any] = None,
     ) -> AgentOutputs:
         """
-        Runs single context-aware LangChain LLM pipeline synthesizing session history,
-        product catalog information, and retrieved RAG context into structured AgentOutputs.
+        Runs a context-aware LangChain LLM pipeline for query analysis and knowledge retrieval.
+        Product and conversation context are inputs; the output contains only those two sections.
         Falls back through provider chain to deterministic mock generator.
         """
         msgs = messages or []
@@ -397,9 +345,6 @@ class FallbackLLMService:
         persona = _get_field(session, "persona") or "Patient"
         progression = _get_field(session, "emotional_progression") or "stable"
         interaction_mode = _get_field(session, "interaction_mode") or "simulator"
-
-        product_category = _get_field(product, "product_category") or "Audio & Electronics"
-        product_description = _get_field(product, "product_description") or product_context or f"Premium {product_name}."
 
         formatted_history = format_conversation_history(msgs)
         formatted_rag = format_rag_context(rag_context)
@@ -412,8 +357,6 @@ class FallbackLLMService:
             "customer_scenario": customer_scenario,
             "persona": persona,
             "emotional_progression": progression,
-            "product_category": product_category,
-            "product_description": product_description,
             "rag_context": formatted_rag,
             "conversation_history": formatted_history,
             "format_instructions": format_instructions,
