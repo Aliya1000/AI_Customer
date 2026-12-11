@@ -405,7 +405,7 @@ def send_message(
             "simulated_customer_reply": simulated_customer_reply,
 
             # Actual six-agent pipeline is connected separately
-            "agent_outputs": None
+            "agent_outputs": analyze_conversation([{"sender": item.sender, "message_text": item.message_text} for item in db.query(SupportMessage).filter(SupportMessage.session_id == session_id).order_by(SupportMessage.timestamp.asc()).all()])
         }
 
     except HTTPException:
@@ -458,3 +458,40 @@ def get_session_messages(
         serialize_message(message)
         for message in messages
     ]
+
+# =====================================================
+# INTENT AND SENTIMENT ANALYSIS AGENT
+# =====================================================
+
+@app.get("/api/sessions/{session_id}/intent-sentiment")
+def get_intent_sentiment(
+    session_id: str,
+    db: Session = Depends(get_db)
+):
+    from app.agents.intent_sentiment_agent import analyze_conversation
+
+    session = (
+        db.query(SupportSession)
+        .filter(SupportSession.session_id == session_id)
+        .first()
+    )
+
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+
+    messages = (
+        db.query(SupportMessage)
+        .filter(SupportMessage.session_id == session_id)
+        .order_by(SupportMessage.timestamp.asc())
+        .all()
+    )
+
+    history = [
+        {
+            "sender": m.sender,
+            "message_text": m.message_text
+        }
+        for m in messages
+    ]
+
+    return analyze_conversation(history)
