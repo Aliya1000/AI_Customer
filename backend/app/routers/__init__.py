@@ -7,6 +7,7 @@ from .streaming import router as streaming_router
 from .multimodal import router as multimodal_router
 from .analytics import router as analytics_router
 from .screens import router as screens_router
+from .customer_simulation import router as customer_simulation_router
 
 __all__ = [
     "sessions_router",
@@ -18,4 +19,5 @@ __all__ = [
     "multimodal_router",
     "analytics_router",
     "screens_router",
+    "customer_simulation_router",
 ]

@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     groq_api_key: Optional[str] = None
     groq_model: str = "openai/gpt-oss-20b"
     openai_api_key: Optional[str] = None
+    openai_model: str = "gpt-4o-mini"
+    openai_timeout_seconds: float = 30.0
     anthropic_api_key: Optional[str] = None
     gemini_api_key: Optional[str] = None
 

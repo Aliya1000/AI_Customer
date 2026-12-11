@@ -107,6 +107,9 @@ class MockStore:
             "messages": [],
             "knowledge_documents": [],
             "coaching_reports": [],
+            "customer_profiles": [],
+            "simulation_sessions": [],
+            "simulation_messages": [],
         }
         self.storage: Dict[str, Dict[str, bytes]] = {
             "knowledge-docs": {}
@@ -143,6 +146,9 @@ class MockStore:
                 "messages": [],
                 "knowledge_documents": [],
                 "coaching_reports": [],
+                "customer_profiles": [],
+                "simulation_sessions": [],
+                "simulation_messages": [],
             }
 
             self.storage = {
@@ -215,6 +221,8 @@ class MockStore:
                         deleted.append(copy.deepcopy(r))
                         if builder.table_name == "sessions":
                             deleted_ids.append(r.get("session_id"))
+                        elif builder.table_name == "simulation_sessions":
+                            deleted_ids.append(r.get("simulation_id"))
                     else:
                         remaining.append(r)
                 self.tables[builder.table_name] = remaining
@@ -226,6 +234,10 @@ class MockStore:
                     ]
                     self.tables["coaching_reports"] = [
                         cr for cr in self.tables.get("coaching_reports", []) if cr.get("session_id") not in deleted_ids
+                    ]
+                if builder.table_name == "simulation_sessions" and deleted_ids:
+                    self.tables["simulation_messages"] = [
+                        m for m in self.tables.get("simulation_messages", []) if m.get("simulation_id") not in deleted_ids
                     ]
 
                 return MockQueryResult(deleted)

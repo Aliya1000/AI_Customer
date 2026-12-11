@@ -19,6 +19,7 @@ try:
         multimodal_router,
         analytics_router,
         screens_router,
+        customer_simulation_router,
     )
     from backend.app.services.session_service import SessionService
 except ImportError:
@@ -33,6 +34,7 @@ except ImportError:
         multimodal_router,
         analytics_router,
         screens_router,
+        customer_simulation_router,
     )
     from app.services.session_service import SessionService
 
@@ -92,6 +94,7 @@ def create_app() -> FastAPI:
     app.include_router(streaming_router, prefix=api_prefix)
     app.include_router(multimodal_router, prefix=api_prefix)
     app.include_router(analytics_router, prefix=api_prefix)
+    app.include_router(customer_simulation_router, prefix=api_prefix)
 
     # 4. Health and root diagnostic endpoints
     @app.get(f"{api_prefix}", tags=["Health"])
@@ -127,6 +130,9 @@ def create_app() -> FastAPI:
             app.mount("/css", StaticFiles(directory=str(css_dir)), name="css")
         if js_dir.is_dir():
             app.mount("/js", StaticFiles(directory=str(js_dir)), name="js")
+        simulator_dist_dir = frontend_dir / "simulator-dist"
+        if simulator_dist_dir.is_dir():
+            app.mount("/simulator-ui", StaticFiles(directory=str(simulator_dist_dir), html=True), name="simulator_ui")
         app.mount("/app", StaticFiles(directory=str(frontend_dir), html=True), name="frontend_app")
 
     # 6. Mount HTML screen router

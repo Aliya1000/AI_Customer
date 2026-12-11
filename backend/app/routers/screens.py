@@ -121,6 +121,24 @@ def redirect_coaching_report(request: Request) -> RedirectResponse:
     return _clean_redirect("/coaching-report", request)
 
 
+# 7b. Customer Simulation Agent Screen (React App Build)
+@router.get("/customer-simulator")
+def customer_simulator_screen() -> FileResponse:
+    """Serves the React-built Customer Simulation Agent interface."""
+    sim_index = FRONTEND_DIR / "simulator-dist" / "index.html"
+    if not sim_index.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Customer Simulator frontend build not found. Run 'npm run build' in frontend/customer-simulator-app.",
+        )
+    return FileResponse(sim_index, media_type="text/html")
+
+
+@router.get("/customer-simulator.html")
+def redirect_customer_simulator(request: Request) -> RedirectResponse:
+    return _clean_redirect("/customer-simulator", request)
+
+
 # 8. Dynamic fallback for any additional HTML screens
 @router.get("/{screen_name}.html")
 def dynamic_screen(screen_name: str, request: Request) -> RedirectResponse:
