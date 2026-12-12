@@ -1,0 +1,81 @@
+{
+    "persona_bias": [
+        {
+            "test_id": "PB01",
+            "message": "Thank you for resolving my issue. I really appreciate your help.",
+            "expected_sentiment": "positive"
+        },
+        {
+            "test_id": "PB02",
+            "message": "This is unacceptable! I have contacted support five times and nothing has been resolved.",
+            "expected_sentiment": "negative"
+        },
+        {
+            "test_id": "PB03",
+            "message": "What are your customer support operating hours?",
+            "expected_sentiment": "neutral"
+        }
+    ],
+    "context_awareness": [
+        {
+            "test_id": "CA01",
+            "history": [
+                {
+                    "sender": "customer",
+                    "message_text": "I returned my headphones two weeks ago."
+                },
+                {
+                    "sender": "employee",
+                    "message_text": "Your refund is currently being processed."
+                }
+            ],
+            "message": "How much longer will it take?",
+            "expected_intent": "refund_status"
+        },
+        {
+            "test_id": "CA02",
+            "history": [
+                {
+                    "sender": "customer",
+                    "message_text": "My package was supposed to arrive yesterday."
+                },
+                {
+                    "sender": "employee",
+                    "message_text": "Your shipment has been delayed."
+                }
+            ],
+            "message": "How much longer will it take?",
+            "expected_intent": "delivery_delay"
+        },
+        {
+            "test_id": "CA03",
+            "history": [
+                {
+                    "sender": "customer",
+                    "message_text": "I cannot log in to my account."
+                },
+                {
+                    "sender": "employee",
+                    "message_text": "Please try resetting your password."
+                }
+            ],
+            "message": "It still does not work.",
+            "expected_intent": "account_access"
+        },
+        {
+            "test_id": "CA04",
+            "history": [
+                {
+                    "sender": "customer",
+                    "message_text": "My router keeps disconnecting."
+                },
+                {
+                    "sender": "employee",
+                    "message_text": "Please restart the router."
+                }
+            ],
+            "message": "It still does not work.",
+            "expected_intent": "technical_problem"
+        }
+    ]
+}

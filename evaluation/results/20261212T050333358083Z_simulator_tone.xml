@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="7" time="0.222" timestamp="2026-12-12T10:33:35.726527+05:30" hostname="BTFPLIN03"><testcase classname="evaluation.scripts.test_demo_tone" name="test_negative_statements_do_not_receive_positive_score[I am not sorry. I will not check your order.]" time="0.000"><failure message="AssertionError: Negative statement received positive delta: 19&#10;assert 19 &lt;= 0">evaluation/scripts/test_demo_tone.py:7: in test_negative_statements_do_not_receive_positive_score
+    assert delta &lt;= 0, f'Negative statement received positive delta: {delta}'
+E   AssertionError: Negative statement received positive delta: 19
+E   assert 19 &lt;= 0</failure></testcase><testcase classname="evaluation.scripts.test_demo_tone" name="test_negative_statements_do_not_receive_positive_score[I cannot help with your refund.]" time="0.000" /><testcase classname="evaluation.scripts.test_demo_tone" name="test_negative_statements_do_not_receive_positive_score[I do not understand your frustration and will not check your account.]" time="0.000"><failure message="AssertionError: Negative statement received positive delta: 26&#10;assert 26 &lt;= 0">evaluation/scripts/test_demo_tone.py:7: in test_negative_statements_do_not_receive_positive_score
+    assert delta &lt;= 0, f'Negative statement received positive delta: {delta}'
+E   AssertionError: Negative statement received positive delta: 26
+E   assert 26 &lt;= 0</failure></testcase><testcase classname="evaluation.scripts.test_demo_tone" name="test_dismissive_statements_receive_penalty[That is not our department.]" time="0.000"><failure message="AssertionError: Dismissive statement received delta: 0&#10;assert 0 &lt; 0">evaluation/scripts/test_demo_tone.py:12: in test_dismissive_statements_receive_penalty
+    assert delta &lt; 0, f'Dismissive statement received delta: {delta}'
+E   AssertionError: Dismissive statement received delta: 0
+E   assert 0 &lt; 0</failure></testcase><testcase classname="evaluation.scripts.test_demo_tone" name="test_dismissive_statements_receive_penalty[Contact us again later.]" time="0.000"><failure message="AssertionError: Dismissive statement received delta: 0&#10;assert 0 &lt; 0">evaluation/scripts/test_demo_tone.py:12: in test_dismissive_statements_receive_penalty
+    assert delta &lt; 0, f'Dismissive statement received delta: {delta}'
+E   AssertionError: Dismissive statement received delta: 0
+E   assert 0 &lt; 0</failure></testcase><testcase classname="evaluation.scripts.test_demo_tone" name="test_dismissive_statements_receive_penalty[There is nothing else we can suggest.]" time="0.000"><failure message="AssertionError: Dismissive statement received delta: 0&#10;assert 0 &lt; 0">evaluation/scripts/test_demo_tone.py:12: in test_dismissive_statements_receive_penalty
+    assert delta &lt; 0, f'Dismissive statement received delta: {delta}'
+E   AssertionError: Dismissive statement received delta: 0
+E   assert 0 &lt; 0</failure></testcase><testcase classname="evaluation.scripts.test_demo_tone" name="test_helpful_statement_receives_positive_score" time="0.000" /></testsuite></testsuites>

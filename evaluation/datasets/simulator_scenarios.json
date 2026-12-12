@@ -1,0 +1,26 @@
+[
+    {
+        "scenario_id": "S01",
+        "product_name": "AeroSound Pro Headphones",
+        "product_context": "Wireless ANC headphones",
+        "customer_scenario": "The headphones arrived with a physically broken earcup. The customer wants a replacement or refund.",
+        "personas": ["Angry", "Patient"],
+        "emotional_progression": "stable"
+    },
+    {
+        "scenario_id": "S02",
+        "product_name": "SmartFit Watch",
+        "product_context": "Smart fitness tracking watch",
+        "customer_scenario": "The customer returned the product 14 days ago but has not received the promised refund.",
+        "personas": ["Impatient", "Standard"],
+        "emotional_progression": "stable"
+    },
+    {
+        "scenario_id": "S03",
+        "product_name": "ConnectHub Router",
+        "product_context": "Wireless home networking router",
+        "customer_scenario": "The router frequently disconnects from the internet despite multiple restart attempts.",
+        "personas": ["Confused", "Angry"],
+        "emotional_progression": "stable"
+    }
+]

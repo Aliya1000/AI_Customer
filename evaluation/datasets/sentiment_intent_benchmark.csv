@@ -1,0 +1,31 @@
+test_id,customer_message,expected_intent,expected_sentiment,expected_emotion,expected_frustration,category
+T001,"Why was I charged twice for my order?",billing_issue,negative,confused,4,clear
+T002,"Could you explain the charges on my invoice?",billing_issue,neutral,confused,2,clear
+T003,"This unauthorized charge is unacceptable!",billing_issue,negative,angry,9,clear
+T004,"I would like a refund for this product.",refund_request,neutral,calm,1,clear
+T005,"Give me my money back immediately!",refund_request,negative,angry,9,clear
+T006,"The product is defective and I want a refund.",refund_request,negative,frustrated,6,clear
+T007,"Could you check the status of my refund?",refund_status,neutral,calm,1,clear
+T008,"It has been two weeks and my refund still has not arrived.",refund_status,negative,frustrated,6,clear
+T009,"Great! Another week without my refund. Fantastic service.",refund_status,negative,frustrated,7,sarcasm
+T010,"My package was supposed to arrive yesterday.",delivery_delay,negative,worried,4,clear
+T011,"Where is my order? It is already five days late!",delivery_delay,negative,frustrated,7,clear
+T012,"Could you check when my delayed package will arrive?",delivery_delay,neutral,calm,2,clear
+T013,"My headphones will not connect to Bluetooth.",technical_problem,neutral,calm,2,clear
+T014,"The application keeps crashing and I am tired of restarting it.",technical_problem,negative,frustrated,7,clear
+T015,"Wonderful! Your latest update broke my device again.",technical_problem,negative,frustrated,7,sarcasm
+T016,"I forgot my password. How can I reset it?",account_access,neutral,calm,1,clear
+T017,"I cannot log in and I urgently need access to my account.",account_access,negative,worried,6,clear
+T018,"Your login system has locked me out again. Unbelievable!",account_access,negative,angry,8,clear
+T019,"Please cancel my subscription.",cancellation,neutral,calm,1,clear
+T020,"Cancel my order before it ships.",cancellation,neutral,calm,2,clear
+T021,"I am done with this service. Cancel my membership immediately.",cancellation,negative,angry,8,clear
+T022,"Your representative was extremely rude to me.",complaint,negative,frustrated,7,clear
+T023,"I am disappointed with the quality of your customer service.",complaint,negative,frustrated,5,clear
+T024,"What excellent customer service! Nobody has bothered to help me.",complaint,negative,frustrated,8,sarcasm
+T025,"What are your customer support operating hours?",general_inquiry,neutral,calm,0,clear
+T026,"Does this product come with a warranty?",general_inquiry,neutral,calm,0,clear
+T027,"Thank you for your excellent assistance today.",other,positive,satisfied,0,positive
+T028,"I really appreciate how quickly you resolved my problem.",other,positive,satisfied,0,positive
+T029,"Thanks! Everything is working perfectly now.",other,positive,satisfied,0,positive
+T030,"Hello.",other,neutral,calm,0,short

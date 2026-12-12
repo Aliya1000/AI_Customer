@@ -1,0 +1,511 @@
+{
+  "ACC01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1"
+      ]
+    ]
+  },
+  "ACC02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1"
+      ]
+    ]
+  },
+  "ACC03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2"
+      ]
+    ]
+  },
+  "ACC04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2"
+      ]
+    ]
+  },
+  "ACC05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2"
+      ]
+    ]
+  },
+  "ORD01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3"
+      ]
+    ]
+  },
+  "ORD02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3"
+      ]
+    ]
+  },
+  "ORD03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3"
+      ]
+    ]
+  },
+  "ORD04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4"
+      ]
+    ]
+  },
+  "ORD05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5"
+      ]
+    ]
+  },
+  "SHP01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5"
+      ]
+    ]
+  },
+  "SHP02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6"
+      ]
+    ]
+  },
+  "SHP03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6"
+      ]
+    ]
+  },
+  "SHP04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6"
+      ]
+    ]
+  },
+  "SHP05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7"
+      ]
+    ]
+  },
+  "PAY01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7"
+      ]
+    ]
+  },
+  "PAY02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_8"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7",
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_8"
+      ]
+    ]
+  },
+  "PAY03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_8"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_8"
+      ]
+    ]
+  },
+  "PAY04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9"
+      ]
+    ]
+  },
+  "PAY05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9"
+      ]
+    ]
+  },
+  "RET01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9"
+      ]
+    ]
+  },
+  "RET02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10"
+      ]
+    ]
+  },
+  "RET03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10"
+      ]
+    ]
+  },
+  "RET04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10"
+      ]
+    ]
+  },
+  "RET05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11"
+      ]
+    ]
+  },
+  "RET06": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11"
+      ]
+    ]
+  },
+  "PRD01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11"
+      ]
+    ]
+  },
+  "PRD02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_12"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_12"
+      ]
+    ]
+  },
+  "PRD03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13"
+      ]
+    ]
+  },
+  "PRD04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13"
+      ]
+    ]
+  },
+  "PRD05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13"
+      ]
+    ]
+  },
+  "PRO01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14"
+      ]
+    ]
+  },
+  "PRO02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14"
+      ]
+    ]
+  },
+  "PRO03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14"
+      ]
+    ]
+  },
+  "PRO04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15"
+      ]
+    ]
+  },
+  "PRO05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15"
+      ]
+    ]
+  },
+  "TEC01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_16"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_16"
+      ]
+    ]
+  },
+  "TEC02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17"
+      ]
+    ]
+  },
+  "TEC03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17"
+      ]
+    ]
+  },
+  "TEC04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17"
+      ]
+    ]
+  },
+  "TEC05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18"
+      ]
+    ]
+  },
+  "SEC01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18"
+      ]
+    ]
+  },
+  "SEC02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19"
+      ]
+    ]
+  },
+  "SEC03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19"
+      ]
+    ]
+  },
+  "SEC04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19"
+      ]
+    ]
+  },
+  "SUP01": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20"
+      ]
+    ]
+  },
+  "SUP02": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+      ]
+    ]
+  },
+  "SUP03": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+      ]
+    ]
+  },
+  "SUP04": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+      ]
+    ]
+  },
+  "SUP05": {
+    "relevant_chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_22"
+    ],
+    "complete_answer_sets": [
+      [
+        "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_22"
+      ]
+    ]
+  }
+}

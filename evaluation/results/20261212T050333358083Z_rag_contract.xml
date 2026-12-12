@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="10" time="1.588" timestamp="2026-12-12T10:33:36.357120+05:30" hostname="BTFPLIN03"><testcase classname="evaluation.scripts.test_rag_independent" name="test_empty_retrieval_abstains" time="0.000" /><testcase classname="evaluation.scripts.test_rag_independent" name="test_valid_citation" time="0.003" /><testcase classname="evaluation.scripts.test_rag_independent" name="test_fabricated_citation_rejected" time="0.001"><failure message="AssertionError: assert 'fake.pdf#c99' not in 'Returns are...ake.pdf#c99]'&#10;  &#10;  'fake.pdf#c99' is contained here:&#10;    Returns are accepted within 30 days. [fake.pdf#c99]&#10;  ?                                       ++++++++++++">evaluation/scripts/test_rag_independent.py:30: in test_fabricated_citation_rejected
+    assert 'fake.pdf#c99' not in result
+E   AssertionError: assert 'fake.pdf#c99' not in 'Returns are...ake.pdf#c99]'
+E     
+E     'fake.pdf#c99' is contained here:
+E       Returns are accepted within 30 days. [fake.pdf#c99]
+E     ?                                       ++++++++++++</failure></testcase><testcase classname="evaluation.scripts.test_rag_independent" name="test_missing_citation_rejected" time="0.001"><failure message="assert ('[policy.pdf#c1]' in 'Returns are accepted within 30 days.' or 'cannot' in 'returns are accepted within 30 days.' or &quot;couldn't&quot; in 'returns are accepted within 30 days.')&#10; +  where 'returns are accepted within 30 days.' = &lt;built-in method lower of str object at 0x79ab4b580ff0&gt;()&#10; +    where &lt;built-in method lower of str object at 0x79ab4b580ff0&gt; = 'Returns are accepted within 30 days.'.lower&#10;[+2 more lines; full report in element text]">evaluation/scripts/test_rag_independent.py:34: in test_missing_citation_rejected
+    assert '[policy.pdf#c1]' in result or 'cannot' in result.lower() or 'couldn\'t' in result.lower()
+E   assert ('[policy.pdf#c1]' in 'Returns are accepted within 30 days.' or 'cannot' in 'returns are accepted within 30 days.' or "couldn't" in 'returns are accepted within 30 days.')
+E    +  where 'returns are accepted within 30 days.' = &lt;built-in method lower of str object at 0x79ab4b580ff0&gt;()
+E    +    where &lt;built-in method lower of str object at 0x79ab4b580ff0&gt; = 'Returns are accepted within 30 days.'.lower
+E    +  and   'returns are accepted within 30 days.' = &lt;built-in method lower of str object at 0x79ab4b580ff0&gt;()
+E    +    where &lt;built-in method lower of str object at 0x79ab4b580ff0&gt; = 'Returns are accepted within 30 days.'.lower</failure></testcase><testcase classname="evaluation.scripts.test_rag_independent" name="test_unsupported_claim_rejected" time="0.001"><failure message="AssertionError: assert '90 days' not in 'Returns are...licy.pdf#c1]'&#10;  &#10;  '90 days' is contained here:&#10;    Returns are accepted within 90 days. [policy.pdf#c1]&#10;  ?                             +++++++">evaluation/scripts/test_rag_independent.py:38: in test_unsupported_claim_rejected
+    assert '90 days' not in result
+E   AssertionError: assert '90 days' not in 'Returns are...licy.pdf#c1]'
+E     
+E     '90 days' is contained here:
+E       Returns are accepted within 90 days. [policy.pdf#c1]
+E     ?                             +++++++</failure></testcase><testcase classname="evaluation.scripts.test_rag_independent" name="test_empty_summary_not_accepted" time="0.001"><failure message="AssertionError: assert ''&#10; +  where '' = &lt;built-in method strip of str object at 0x5d38c1be2e00&gt;()&#10; +    where &lt;built-in method strip of str object at 0x5d38c1be2e00&gt; = ''.strip&#10; +      where '' = summarize_retrieved('Return period?', [HybridSearchResult(id='c1', score=0.9, content='Returns are accepted within 30 days.', metadata={'source': 'policy.pdf'})])&#10; +        where summarize_retrieved = &lt;rag_service.generation.rag_chain.RAGChain object at 0x79aac58c8ad0&gt;.summarize_retrieved&#10;[+1 more line; full report in element text]">evaluation/scripts/test_rag_independent.py:41: in test_empty_summary_not_accepted
+    assert chain('   ').summarize_retrieved('Return period?', chunks).strip()
+E   AssertionError: assert ''
+E    +  where '' = &lt;built-in method strip of str object at 0x5d38c1be2e00&gt;()
+E    +    where &lt;built-in method strip of str object at 0x5d38c1be2e00&gt; = ''.strip
+E    +      where '' = summarize_retrieved('Return period?', [HybridSearchResult(id='c1', score=0.9, content='Returns are accepted within 30 days.', metadata={'source': 'policy.pdf'})])
+E    +        where summarize_retrieved = &lt;rag_service.generation.rag_chain.RAGChain object at 0x79aac58c8ad0&gt;.summarize_retrieved
+E    +          where &lt;rag_service.generation.rag_chain.RAGChain object at 0x79aac58c8ad0&gt; = chain('   ')</failure></testcase><testcase classname="evaluation.scripts.test_rag_independent" name="test_mock_cites_actual_chunk" time="0.000" /><testcase classname="evaluation.scripts.test_rag_independent" name="test_mock_unanswerable_question_abstains" time="0.000"><failure message="assert False&#10; +  where False = any(&lt;generator object test_mock_unanswerable_question_abstains.&lt;locals&gt;.&lt;genexpr&gt; at 0x79aac58d19a0&gt;)">evaluation/scripts/test_rag_independent.py:49: in test_mock_unanswerable_question_abstains
+    assert any(x in result.lower() for x in ('couldn\'t find','not provided','not available','cannot answer','insufficient'))
+E   assert False
+E    +  where False = any(&lt;generator object test_mock_unanswerable_question_abstains.&lt;locals&gt;.&lt;genexpr&gt; at 0x79aac58d19a0&gt;)</failure></testcase><testcase classname="evaluation.scripts.test_rag_independent" name="test_provider_failure_has_fallback" time="0.001"><failure message="RuntimeError: Simulated provider failure">evaluation/scripts/test_rag_independent.py:52: in test_provider_failure_has_fallback
+    result = chain(RuntimeError('Simulated provider failure')).summarize_retrieved('Return period?', chunks)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+rag_service/generation/rag_chain.py:237: in summarize_retrieved
+    return str((prompt | self.llm | rag_string_parser).invoke({
+../miniconda3/envs/customer_ai/lib/python3.11/site-packages/langchain_core/runnables/base.py:3483: in invoke
+    input_ = context.run(step.invoke, input_, config)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../miniconda3/envs/customer_ai/lib/python3.11/site-packages/langchain_core/runnables/base.py:5334: in invoke
+    return self._call_with_config(
+../miniconda3/envs/customer_ai/lib/python3.11/site-packages/langchain_core/runnables/base.py:2361: in _call_with_config
+    context.run(
+../miniconda3/envs/customer_ai/lib/python3.11/site-packages/langchain_core/runnables/config.py:526: in call_func_with_variable_args
+    return func(input, **kwargs)  # type: ignore[call-arg]
+           ^^^^^^^^^^^^^^^^^^^^^
+../miniconda3/envs/customer_ai/lib/python3.11/site-packages/langchain_core/runnables/base.py:5202: in _invoke
+    output = call_func_with_variable_args(
+../miniconda3/envs/customer_ai/lib/python3.11/site-packages/langchain_core/runnables/config.py:526: in call_func_with_variable_args
+    return func(input, **kwargs)  # type: ignore[call-arg]
+           ^^^^^^^^^^^^^^^^^^^^^
+evaluation/scripts/test_rag_independent.py:16: in respond
+    raise output
+E   RuntimeError: Simulated provider failure</failure></testcase><testcase classname="evaluation.scripts.test_rag_independent" name="test_backend_preserves_existing_chunks_contract" time="0.018" /></testsuite></testsuites>

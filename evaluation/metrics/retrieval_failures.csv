@@ -1,0 +1,3 @@
+test_id,category,query,reference_ids,hit_at_3,complete_at_5,top_score
+KB049,context_dependent,How many days does that take?,['SHP01'],0.0,1.0,0.224329248
+KB050,context_dependent,What else should I do?,['TEC02'],0.0,0.0,0.13549155000000002

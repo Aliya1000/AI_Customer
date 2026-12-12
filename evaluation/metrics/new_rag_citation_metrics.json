@@ -1,0 +1,11 @@
+{
+  "total_responses": 50,
+  "successful_responses": 50,
+  "detected_citations": 130,
+  "valid_citations": 129,
+  "citation_validity_percent": 99.23,
+  "format_compliance_percent": 0.0,
+  "responses_with_valid_citations": 47,
+  "answerable_responses_with_valid_citations": 45,
+  "answerable_total": 45
+}
