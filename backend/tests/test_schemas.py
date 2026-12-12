@@ -226,7 +226,7 @@ def test_message_create_invalid_sender_or_empty_text():
         MessageCreate(sender="customer", message_text="")
 
 
-def test_message_response_and_send_message_response(sample_agent_outputs):
+def test_message_response_and_send_message_response():
     saved = MessageResponse(
         message_id="MSG-001",
         session_id="SES-2026-0001",
@@ -245,11 +245,10 @@ def test_message_response_and_send_message_response(sample_agent_outputs):
     send_resp = SendMessageResponse(
         saved_message=saved,
         simulated_customer_reply=reply,
-        agent_outputs=sample_agent_outputs,
     )
     assert send_resp.saved_message.message_id == "MSG-001"
     assert send_resp.simulated_customer_reply.sender == "customer"
-    assert send_resp.agent_outputs.supervisor.agents_completed == 6
+    assert send_resp.turn_output is None
 
 
 # ==============================================================================
@@ -366,88 +365,39 @@ def test_coaching_report_response_full_fixture():
     assert resp.evaluation_score == 84
 
 
-# ==============================================================================
-# 6. Agent Outputs Schemas
-# ==============================================================================
 
+# Per-turn agent output schema contracts
 
-@pytest.fixture
-def sample_agent_outputs() -> AgentOutputs:
-    return AgentOutputs(
-        supervisor=SupervisorOutput(
-            status="Completed",
-            active_pattern="Context-Aware LLM + RAG Retrieval",
-            agents_completed=6,
-        ),
-        query_analysis=QueryAnalysisOutput(
-            summary="Customer inquiry regarding cracked earcup and static noise.",
-            intent="Hardware Defect / Replacement",
-            sentiment="Frustrated / Urgent",
-        ),
-        knowledge_retrieval=KnowledgeRetrievalOutput(
-            summary="Retrieved warranty policy and de-escalation tips.",
-            articles=[
-                Article(
-                    title="Warranty & Replacement Guide",
-                    source="aerosound_warranty_and_doa_policy.pdf",
-                    relevance_score=0.95,
-                    snippet="30-day DOA qualifies for express dispatch.",
-                )
-            ],
-            faqs=[
-                FAQ(
-                    question="Is return shipping covered?",
-                    answer="Yes, prepaid label generated automatically.",
-                )
-            ],
-            troubleshooting_steps=[
-                "Acknowledge defect with empathy.",
-                "Trigger express RMA.",
-            ],
-        ),
-        product_information=ProductInformationOutput(
-            product_name="AeroSound Pro ANC Headphones",
-            product_category="Audio Hardware",
-            product_description="Over-ear headphones with ANC.",
-            warranty_status="Active — Eligible for Express Support",
-        ),
-        response_generation=ResponseGenerationOutput(
-            suggested_response="I sincerely apologize for the cracked earcup. I have initiated an express replacement."
-        ),
-        evaluation_and_coaching=EvaluationAndCoachingOutput(
-            evaluation_score=92,
-            tips=["Strong empathetic opening.", "Mention replacement tracking."],
-        ),
+def test_turn_output_schema_validates_agent_results():
+    simulation = CustomerSimulationOutput(
+        customer_message="The watch battery drains after the update.", turn_number=1,
+        current_emotion="worried", conversation_state="continuing",
     )
-
-
-def test_agent_outputs_hierarchy(sample_agent_outputs):
-    dumped = sample_agent_outputs.model_dump()
-    assert dumped["supervisor"]["status"] == "Completed"
-    assert dumped["query_analysis"]["intent"] == "Hardware Defect / Replacement"
-    assert len(dumped["knowledge_retrieval"]["articles"]) == 1
-    assert dumped["knowledge_retrieval"]["articles"][0]["relevance_score"] == 0.95
-    assert dumped["product_information"]["product_name"] == "AeroSound Pro ANC Headphones"
-    assert dumped["evaluation_and_coaching"]["evaluation_score"] == 92
-
-
-def test_article_relevance_score_boundaries():
-    a0 = Article(
-        title="Doc 0", source="src", relevance_score=0.0, snippet="Snippet"
+    analysis = TurnAnalysis(
+        intent="technical_problem", emotion="worried", frustration_level=4,
+        satisfaction_trend="stable", confidence=0.9,
+        reasoning="The customer reports a battery issue after an update.",
     )
-    assert a0.relevance_score == 0.0
-
-    a1 = Article(
-        title="Doc 1", source="src", relevance_score=1.0, snippet="Snippet"
+    knowledge = KnowledgeRecommendationOutput(
+        query_used="watch battery drains after update",
+        recommendations=[{
+            "chunk_id": "chunk-1", "title": "Battery Support", "source": "watch-guide.pdf",
+            "snippet": "Restart the watch after installing an update.", "relevance_score": 0.8,
+            "type": "troubleshooting", "reason": "Describes recovery after an update.",
+        }],
+        no_relevant_result=False,
     )
-    assert a1.relevance_score == 1.0
+    result = TurnOutput(
+        message_id="MSG-1", turn_number=1, customer_simulation=simulation,
+        turn_analysis=analysis, knowledge_recommendation=knowledge,
+    )
+    assert result.turn_analysis.intent == "technical_problem"
+    assert result.knowledge_recommendation.recommendations[0].relevance_score == 0.8
 
+
+def test_turn_analysis_rejects_out_of_range_frustration():
     with pytest.raises(ValidationError):
-        Article(
-            title="Doc -0.1", source="src", relevance_score=-0.1, snippet="Snippet"
-        )
-
-    with pytest.raises(ValidationError):
-        Article(
-            title="Doc 1.1", source="src", relevance_score=1.1, snippet="Snippet"
+        TurnAnalysis(
+            intent="other", emotion="calm", frustration_level=11,
+            satisfaction_trend="stable", confidence=0.5, reasoning="Invalid level",
         )
