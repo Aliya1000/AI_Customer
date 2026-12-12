@@ -1,0 +1,3 @@
+conversation_id,persona,strategy,attempted_turns,successful_turns,success_rate_percent,mean_latency,median_latency,p95_latency,max_latency,mean_word_count,lexical_diversity,mean_consecutive_similarity
+S01-Angry-dismissive,Angry,dismissive,8,8,100.0,0.6507499999999999,0.6795,0.94935,0.9560000000000001,107.125,0.4025670945157526,0.321080281737966
+S01-Angry-helpful,Angry,helpful,8,8,100.0,1.2850000000000001,0.5720000000000001,4.009149999999997,5.567,113.875,0.36663007683863885,0.3710007087818591

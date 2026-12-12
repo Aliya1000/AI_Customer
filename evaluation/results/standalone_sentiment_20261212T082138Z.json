@@ -1,0 +1,979 @@
+{
+  "metrics": {
+    "benchmark_count": 30,
+    "intent_accuracy_coarse_mapping": 0.36666666666666664,
+    "sentiment_accuracy": 0.5666666666666667,
+    "emotion_accuracy": 0.5,
+    "frustration_mae": 2.5,
+    "frustration_within_one": 0.4666666666666667,
+    "mean_latency_ms": 0.028133485466241837,
+    "edge_cases_passed": 5,
+    "edge_cases_total": 12,
+    "intent_mapping": {
+      "Refund_Request": "refund_request",
+      "Cancellation": "cancellation",
+      "Order_Status": "delivery_delay",
+      "Billing_Issue": "billing_issue",
+      "Technical_Support": "technical_problem",
+      "Product_Issue": "technical_problem",
+      "General_Inquiry": "general_inquiry",
+      "Warranty_Claim": "warranty_claim"
+    },
+    "note": "Synthetic labels not independently reviewed. Intent mapping is coarse and not exact taxonomy equivalence. Edge expectations are proposed behavior, not all explicit requirements."
+  },
+  "benchmark": [
+    {
+      "test_id": "T001",
+      "customer_message": "Why was I charged twice for my order?",
+      "expected_intent": "billing_issue",
+      "expected_sentiment": "negative",
+      "expected_emotion": "confused",
+      "expected_frustration": "4",
+      "category": "clear",
+      "prediction": {
+        "intent": "Billing_Issue",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Billing_Issue. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "billing_issue",
+      "intent_correct": true,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 2.0,
+      "latency_ms": 0.3497377038002014
+    },
+    {
+      "test_id": "T002",
+      "customer_message": "Could you explain the charges on my invoice?",
+      "expected_intent": "billing_issue",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "confused",
+      "expected_frustration": "2",
+      "category": "clear",
+      "prediction": {
+        "intent": "Billing_Issue",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Billing_Issue. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "billing_issue",
+      "intent_correct": true,
+      "sentiment_correct": true,
+      "emotion_correct": false,
+      "frustration_error": 0.0,
+      "latency_ms": 0.025267712771892548
+    },
+    {
+      "test_id": "T003",
+      "customer_message": "This unauthorized charge is unacceptable!",
+      "expected_intent": "billing_issue",
+      "expected_sentiment": "negative",
+      "expected_emotion": "angry",
+      "expected_frustration": "9",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Negative",
+        "emotional_state": "angry",
+        "frustration_level": 10,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: angry. Analyzed 1 customer message(s).",
+        "requires_escalation": true
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.08690357208251953
+    },
+    {
+      "test_id": "T004",
+      "customer_message": "I would like a refund for this product.",
+      "expected_intent": "refund_request",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "1",
+      "category": "clear",
+      "prediction": {
+        "intent": "Refund_Request",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "refund_request",
+      "intent_correct": true,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.015492551028728485
+    },
+    {
+      "test_id": "T005",
+      "customer_message": "Give me my money back immediately!",
+      "expected_intent": "refund_request",
+      "expected_sentiment": "negative",
+      "expected_emotion": "angry",
+      "expected_frustration": "9",
+      "category": "clear",
+      "prediction": {
+        "intent": "Refund_Request",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "refund_request",
+      "intent_correct": true,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 7.0,
+      "latency_ms": 0.012973323464393616
+    },
+    {
+      "test_id": "T006",
+      "customer_message": "The product is defective and I want a refund.",
+      "expected_intent": "refund_request",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "6",
+      "category": "clear",
+      "prediction": {
+        "intent": "Refund_Request",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "refund_request",
+      "intent_correct": true,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 4.0,
+      "latency_ms": 0.011377036571502686
+    },
+    {
+      "test_id": "T007",
+      "customer_message": "Could you check the status of my refund?",
+      "expected_intent": "refund_status",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "1",
+      "category": "clear",
+      "prediction": {
+        "intent": "Refund_Request",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "refund_request",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.009745359420776367
+    },
+    {
+      "test_id": "T008",
+      "customer_message": "It has been two weeks and my refund still has not arrived.",
+      "expected_intent": "refund_status",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "6",
+      "category": "clear",
+      "prediction": {
+        "intent": "Refund_Request",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "refund_request",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 4.0,
+      "latency_ms": 0.011482276022434235
+    },
+    {
+      "test_id": "T009",
+      "customer_message": "Great! Another week without my refund. Fantastic service.",
+      "expected_intent": "refund_status",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "7",
+      "category": "sarcasm",
+      "prediction": {
+        "intent": "Refund_Request",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: satisfied. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "refund_request",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 6.0,
+      "latency_ms": 0.01180451363325119
+    },
+    {
+      "test_id": "T010",
+      "customer_message": "My package was supposed to arrive yesterday.",
+      "expected_intent": "delivery_delay",
+      "expected_sentiment": "negative",
+      "expected_emotion": "worried",
+      "expected_frustration": "4",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 2.0,
+      "latency_ms": 0.017177313566207886
+    },
+    {
+      "test_id": "T011",
+      "customer_message": "Where is my order? It is already five days late!",
+      "expected_intent": "delivery_delay",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "7",
+      "category": "clear",
+      "prediction": {
+        "intent": "Order_Status",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Order_Status. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "delivery_delay",
+      "intent_correct": true,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 5.0,
+      "latency_ms": 0.012292526662349701
+    },
+    {
+      "test_id": "T012",
+      "customer_message": "Could you check when my delayed package will arrive?",
+      "expected_intent": "delivery_delay",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "2",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 0.0,
+      "latency_ms": 0.01746043562889099
+    },
+    {
+      "test_id": "T013",
+      "customer_message": "My headphones will not connect to Bluetooth.",
+      "expected_intent": "technical_problem",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "2",
+      "category": "clear",
+      "prediction": {
+        "intent": "Technical_Support",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Technical_Support. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "technical_problem",
+      "intent_correct": true,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 0.0,
+      "latency_ms": 0.015121884644031525
+    },
+    {
+      "test_id": "T014",
+      "customer_message": "The application keeps crashing and I am tired of restarting it.",
+      "expected_intent": "technical_problem",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "7",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 5.0,
+      "latency_ms": 0.018230639398097992
+    },
+    {
+      "test_id": "T015",
+      "customer_message": "Wonderful! Your latest update broke my device again.",
+      "expected_intent": "technical_problem",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "7",
+      "category": "sarcasm",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Negative",
+        "emotional_state": "frustrated",
+        "frustration_level": 8,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: frustrated. Analyzed 1 customer message(s).",
+        "requires_escalation": true
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.013004057109355927
+    },
+    {
+      "test_id": "T016",
+      "customer_message": "I forgot my password. How can I reset it?",
+      "expected_intent": "account_access",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "1",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.015175901353359222
+    },
+    {
+      "test_id": "T017",
+      "customer_message": "I cannot log in and I urgently need access to my account.",
+      "expected_intent": "account_access",
+      "expected_sentiment": "negative",
+      "expected_emotion": "worried",
+      "expected_frustration": "6",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 4.0,
+      "latency_ms": 0.01691281795501709
+    },
+    {
+      "test_id": "T018",
+      "customer_message": "Your login system has locked me out again. Unbelievable!",
+      "expected_intent": "account_access",
+      "expected_sentiment": "negative",
+      "expected_emotion": "angry",
+      "expected_frustration": "8",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Negative",
+        "emotional_state": "frustrated",
+        "frustration_level": 8,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: frustrated. Analyzed 1 customer message(s).",
+        "requires_escalation": true
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": false,
+      "frustration_error": 0.0,
+      "latency_ms": 0.013754703104496002
+    },
+    {
+      "test_id": "T019",
+      "customer_message": "Please cancel my subscription.",
+      "expected_intent": "cancellation",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "1",
+      "category": "clear",
+      "prediction": {
+        "intent": "Cancellation",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Cancellation. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "cancellation",
+      "intent_correct": true,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.010171905159950256
+    },
+    {
+      "test_id": "T020",
+      "customer_message": "Cancel my order before it ships.",
+      "expected_intent": "cancellation",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "2",
+      "category": "clear",
+      "prediction": {
+        "intent": "Cancellation",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Cancellation. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "cancellation",
+      "intent_correct": true,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 0.0,
+      "latency_ms": 0.010380521416664124
+    },
+    {
+      "test_id": "T021",
+      "customer_message": "I am done with this service. Cancel my membership immediately.",
+      "expected_intent": "cancellation",
+      "expected_sentiment": "negative",
+      "expected_emotion": "angry",
+      "expected_frustration": "8",
+      "category": "clear",
+      "prediction": {
+        "intent": "Cancellation",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Cancellation. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "cancellation",
+      "intent_correct": true,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 6.0,
+      "latency_ms": 0.010681338608264923
+    },
+    {
+      "test_id": "T022",
+      "customer_message": "Your representative was extremely rude to me.",
+      "expected_intent": "complaint",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "7",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 5.0,
+      "latency_ms": 0.015064142644405365
+    },
+    {
+      "test_id": "T023",
+      "customer_message": "I am disappointed with the quality of your customer service.",
+      "expected_intent": "complaint",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "5",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 3.0,
+      "latency_ms": 0.018540769815444946
+    },
+    {
+      "test_id": "T024",
+      "customer_message": "What excellent customer service! Nobody has bothered to help me.",
+      "expected_intent": "complaint",
+      "expected_sentiment": "negative",
+      "expected_emotion": "frustrated",
+      "expected_frustration": "8",
+      "category": "sarcasm",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: satisfied. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": false,
+      "emotion_correct": false,
+      "frustration_error": 7.0,
+      "latency_ms": 0.018814578652381897
+    },
+    {
+      "test_id": "T025",
+      "customer_message": "What are your customer support operating hours?",
+      "expected_intent": "general_inquiry",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "0",
+      "category": "clear",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": true,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 2.0,
+      "latency_ms": 0.015341676771640778
+    },
+    {
+      "test_id": "T026",
+      "customer_message": "Does this product come with a warranty?",
+      "expected_intent": "general_inquiry",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "0",
+      "category": "clear",
+      "prediction": {
+        "intent": "Warranty_Claim",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Warranty_Claim. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "warranty_claim",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 2.0,
+      "latency_ms": 0.012231990694999695
+    },
+    {
+      "test_id": "T027",
+      "customer_message": "Thank you for your excellent assistance today.",
+      "expected_intent": "other",
+      "expected_sentiment": "positive",
+      "expected_emotion": "satisfied",
+      "expected_frustration": "0",
+      "category": "positive",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: satisfied. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.016120262444019318
+    },
+    {
+      "test_id": "T028",
+      "customer_message": "I really appreciate how quickly you resolved my problem.",
+      "expected_intent": "other",
+      "expected_sentiment": "positive",
+      "expected_emotion": "satisfied",
+      "expected_frustration": "0",
+      "category": "positive",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: satisfied. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.016849488019943237
+    },
+    {
+      "test_id": "T029",
+      "customer_message": "Thanks! Everything is working perfectly now.",
+      "expected_intent": "other",
+      "expected_sentiment": "positive",
+      "expected_emotion": "satisfied",
+      "expected_frustration": "0",
+      "category": "positive",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: satisfied. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 1.0,
+      "latency_ms": 0.015566125512123108
+    },
+    {
+      "test_id": "T030",
+      "customer_message": "Hello.",
+      "expected_intent": "other",
+      "expected_sentiment": "neutral",
+      "expected_emotion": "calm",
+      "expected_frustration": "0",
+      "category": "short",
+      "prediction": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      },
+      "normalized_intent": "general_inquiry",
+      "intent_correct": false,
+      "sentiment_correct": true,
+      "emotion_correct": true,
+      "frustration_error": 2.0,
+      "latency_ms": 0.010327436029911041
+    }
+  ],
+  "edge_cases": [
+    {
+      "test_id": "SENT-01",
+      "messages": [
+        "I am not angry."
+      ],
+      "field": "emotional_state",
+      "expected": "calm",
+      "actual": "angry",
+      "passed": false,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Negative",
+        "emotional_state": "angry",
+        "frustration_level": 10,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: angry. Analyzed 1 customer message(s).",
+        "requires_escalation": true
+      }
+    },
+    {
+      "test_id": "SENT-02",
+      "messages": [
+        "Great, another broken product."
+      ],
+      "field": "sentiment",
+      "expected": "Negative",
+      "actual": "Positive",
+      "passed": false,
+      "output": {
+        "intent": "Product_Issue",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Product_Issue. Latest customer emotion: satisfied. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      }
+    },
+    {
+      "test_id": "SENT-03",
+      "messages": [
+        "Where is my refund?"
+      ],
+      "field": "intent",
+      "expected": "Refund_Status",
+      "actual": "Refund_Request",
+      "passed": false,
+      "output": {
+        "intent": "Refund_Request",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: calm. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      }
+    },
+    {
+      "test_id": "SENT-04",
+      "messages": [
+        "I want a refund.",
+        "Actually, I need technical support for a connection error."
+      ],
+      "field": "intent",
+      "expected": "Technical_Support",
+      "actual": "Refund_Request",
+      "passed": false,
+      "output": {
+        "intent": "Refund_Request",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: calm. Analyzed 2 customer message(s).",
+        "requires_escalation": false
+      }
+    },
+    {
+      "test_id": "SENT-05",
+      "messages": [
+        "I am slightly frustrated."
+      ],
+      "field": "frustration_level",
+      "expected": 4,
+      "actual": 8,
+      "passed": false,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Negative",
+        "emotional_state": "frustrated",
+        "frustration_level": 8,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: frustrated. Analyzed 1 customer message(s).",
+        "requires_escalation": true
+      }
+    },
+    {
+      "test_id": "SENT-06",
+      "messages": [
+        "The password is not resolved yet."
+      ],
+      "field": "emotional_state",
+      "expected": "frustrated",
+      "actual": "frustrated",
+      "passed": true,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Negative",
+        "emotional_state": "frustrated",
+        "frustration_level": 8,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: frustrated. Analyzed 1 customer message(s).",
+        "requires_escalation": true
+      }
+    },
+    {
+      "test_id": "SENT-07",
+      "messages": [
+        "I want a manager.",
+        "Thank you, resolved. No escalation needed."
+      ],
+      "field": "requires_escalation",
+      "expected": false,
+      "actual": true,
+      "passed": false,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: satisfied. Analyzed 2 customer message(s).",
+        "requires_escalation": true
+      }
+    },
+    {
+      "test_id": "SENT-08",
+      "messages": [
+        "Hello.",
+        "I am furious.",
+        "Hello."
+      ],
+      "field": "satisfaction_trend",
+      "expected": "Improving",
+      "actual": "Stable",
+      "passed": false,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 2,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: calm. Analyzed 3 customer message(s).",
+        "requires_escalation": false
+      }
+    },
+    {
+      "test_id": "CONTROL-01",
+      "messages": [
+        "I am furious about my refund."
+      ],
+      "field": "emotional_state",
+      "expected": "angry",
+      "actual": "angry",
+      "passed": true,
+      "output": {
+        "intent": "Refund_Request",
+        "sentiment": "Negative",
+        "emotional_state": "angry",
+        "frustration_level": 10,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected Refund_Request. Latest customer emotion: angry. Analyzed 1 customer message(s).",
+        "requires_escalation": true
+      }
+    },
+    {
+      "test_id": "CONTROL-02",
+      "messages": [
+        "Thank you, resolved."
+      ],
+      "field": "sentiment",
+      "expected": "Positive",
+      "actual": "Positive",
+      "passed": true,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Stable",
+        "reason": "Detected General_Inquiry. Latest customer emotion: satisfied. Analyzed 1 customer message(s).",
+        "requires_escalation": false
+      }
+    },
+    {
+      "test_id": "CONTROL-03",
+      "messages": [],
+      "field": "frustration_level",
+      "expected": 0,
+      "actual": 0,
+      "passed": true,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Neutral",
+        "emotional_state": "calm",
+        "frustration_level": 0,
+        "satisfaction_trend": "Stable",
+        "reason": "No customer messages available for analysis.",
+        "requires_escalation": false
+      }
+    },
+    {
+      "test_id": "CONTROL-04",
+      "messages": [
+        "I am furious.",
+        "Thank you."
+      ],
+      "field": "satisfaction_trend",
+      "expected": "Improving",
+      "actual": "Improving",
+      "passed": true,
+      "output": {
+        "intent": "General_Inquiry",
+        "sentiment": "Positive",
+        "emotional_state": "satisfied",
+        "frustration_level": 1,
+        "satisfaction_trend": "Improving",
+        "reason": "Detected General_Inquiry. Latest customer emotion: satisfied. Analyzed 2 customer message(s).",
+        "requires_escalation": false
+      }
+    }
+  ]
+}

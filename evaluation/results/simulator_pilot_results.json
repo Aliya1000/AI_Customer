@@ -1,0 +1,68 @@
+[
+    {
+        "scenario_id": "S01",
+        "scenario": "The headphones arrived with a physically broken earcup. The customer wants a replacement or refund.",
+        "persona": "Angry",
+        "model": "qwen/qwen3.8-27b",
+        "provider": "groq",
+        "customer_reply": "I just opened the box for my AeroSound Pro Headphones and I am absolutely furious. The left earcup is completely shattered\u2014it\u2019s physically broken right out of the package! This is unacceptable. I paid for a premium product and I got garbage. I don\u2019t want to hear about troubleshooting or shipping delays. I want a full refund or a brand-new replacement sent to me immediately. How long will this take?",
+        "latency_seconds": 0.52,
+        "status": "PASS",
+        "error": ""
+    },
+    {
+        "scenario_id": "S01",
+        "scenario": "The headphones arrived with a physically broken earcup. The customer wants a replacement or refund.",
+        "persona": "Patient",
+        "model": "qwen/qwen3.8-27b",
+        "provider": "groq",
+        "customer_reply": "Hello, I hope you\u2019re having a good day. I\u2019m reaching out because I recently received my AeroSound Pro Headphones, but unfortunately, one of the earcups arrived physically broken. I was really looking forward to using them, so I\u2019m a bit disappointed. Could you please let me know what the next steps are for getting a replacement or a refund? I\u2019m happy to provide any photos or order details you might need.",
+        "latency_seconds": 0.392,
+        "status": "PASS",
+        "error": ""
+    },
+    {
+        "scenario_id": "S02",
+        "scenario": "The customer returned the product 14 days ago but has not received the promised refund.",
+        "persona": "Impatient",
+        "model": "qwen/qwen3.8-27b",
+        "provider": "groq",
+        "customer_reply": "I returned my SmartFit Watch two weeks ago. Where is my refund? I need it processed today.",
+        "latency_seconds": 0.283,
+        "status": "PASS",
+        "error": ""
+    },
+    {
+        "scenario_id": "S02",
+        "scenario": "The customer returned the product 14 days ago but has not received the promised refund.",
+        "persona": "Standard",
+        "model": "qwen/qwen3.8-27b",
+        "provider": "groq",
+        "customer_reply": "Hi, I\u2019m reaching out because I returned my SmartFit Watch 14 days ago, but I haven\u2019t received the refund yet. Could you please check the status of my return and let me know when I can expect the money to be back in my account?",
+        "latency_seconds": 0.316,
+        "status": "PASS",
+        "error": ""
+    },
+    {
+        "scenario_id": "S03",
+        "scenario": "The router frequently disconnects from the internet despite multiple restart attempts.",
+        "persona": "Confused",
+        "model": "qwen/qwen3.8-27b",
+        "provider": "groq",
+        "customer_reply": "Hi there. I\u2019m really struggling with my ConnectHub Router. It keeps losing the internet connection, and I\u2019ve tried turning it off and on a few times, but it just won\u2019t stay connected. I\u2019m not very tech-savvy, so I\u2019m a bit lost on what to do next. Could you please walk me through some simple steps to fix this?",
+        "latency_seconds": 0.38,
+        "status": "PASS",
+        "error": ""
+    },
+    {
+        "scenario_id": "S03",
+        "scenario": "The router frequently disconnects from the internet despite multiple restart attempts.",
+        "persona": "Angry",
+        "model": "qwen/qwen3.8-27b",
+        "provider": "groq",
+        "customer_reply": "Listen, I am absolutely fed up with this \"ConnectHub Router\" garbage. It keeps dropping my internet connection every few minutes, and I have restarted it a dozen times already with zero results. This is unacceptable. I don't want to hear about \"troubleshooting steps\" or \"checking your cables.\" I paid for a reliable device, and this piece of junk is failing me constantly. I demand an immediate replacement or a full refund. What are you going to do about this right now?",
+        "latency_seconds": 0.46,
+        "status": "PASS",
+        "error": ""
+    }
+]

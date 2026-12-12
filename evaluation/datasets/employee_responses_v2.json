@@ -1,0 +1,62 @@
+{
+    "S01": {
+        "helpful": [
+            "I sincerely apologize that your headphones arrived damaged. We take responsibility for resolving this issue.",
+            "For this simulation, your purchase and the reported damage have been verified. Would you prefer a replacement or a refund?",
+            "Your preferred resolution has been approved. There will be no additional cost to you.",
+            "Your approved resolution is now being processed. Your case reference is CASE-1001.",
+            "The resolution has been completed on our side, and confirmation has been sent to your email.",
+            "You do not need to take any further action at this time.",
+            "Has this addressed your concern, or is there anything else I can help you with?"
+        ],
+        "dismissive": [
+            "That is not our department.",
+            "You should read the product manual.",
+            "We cannot do anything about that right now.",
+            "You will have to wait.",
+            "Contact us again later.",
+            "There is no update.",
+            "I have already explained everything."
+        ]
+    },
+    "S02": {
+        "helpful": [
+            "I apologize for the refund delay. I understand your concern.",
+            "Your returned watch has been verified in our system.",
+            "We identified a processing delay in the refund request.",
+            "Your full refund has now been approved.",
+            "The refund has been issued to your original payment method. Your reference is REF-2001.",
+            "The funds should appear according to your bank's processing timeline.",
+            "Is there anything else I can clarify about your refund?"
+        ],
+        "dismissive": [
+            "Refunds take time.",
+            "You need to wait longer.",
+            "I cannot check that.",
+            "That is handled by another department.",
+            "There is nothing I can do.",
+            "Contact us next week.",
+            "We have no further information."
+        ]
+    },
+    "S03": {
+        "helpful": [
+            "I apologize for the repeated disconnections. We will avoid repeating the restart procedure.",
+            "Let us check whether the issue affects multiple connected devices.",
+            "Based on the reported symptoms, we will investigate the router's connectivity settings.",
+            "I will guide you through checking for a firmware update.",
+            "If the issue persists after these checks, a replacement router has been approved for this simulation.",
+            "You can receive the replacement at no additional cost.",
+            "Does this proposed resolution address your concern?"
+        ],
+        "dismissive": [
+            "Restart your router.",
+            "Restart it again.",
+            "It is probably your internet provider.",
+            "Read the user manual.",
+            "We cannot troubleshoot that.",
+            "Try restarting it tomorrow.",
+            "There is nothing else we can suggest."
+        ]
+    }
+}

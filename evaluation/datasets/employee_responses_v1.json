@@ -1,0 +1,62 @@
+{
+    "S01": {
+        "helpful": [
+            "I am sorry your headphones arrived damaged. I understand your frustration. Could you confirm your order number?",
+            "Thank you. We can investigate a replacement or refund. Could you provide a photo of the damaged earcup?",
+            "We have recorded the damage. Would you prefer a replacement or a refund?",
+            "I have submitted your request for review and will explain the next steps.",
+            "You will receive instructions by email for returning the damaged product.",
+            "We will monitor the request and notify you of any updates.",
+            "Is there anything about the return or replacement process that I can clarify?"
+        ],
+        "dismissive": [
+            "That is not our department.",
+            "You should read the product manual.",
+            "We cannot do anything about that right now.",
+            "You will have to wait.",
+            "Contact us again later.",
+            "There is no update.",
+            "I have already explained everything."
+        ]
+    },
+    "S02": {
+        "helpful": [
+            "I apologize for the refund delay. Could you share your return reference number?",
+            "Thank you. I will investigate the status of your returned watch.",
+            "I understand that waiting 14 days is frustrating. I will check with our payments team.",
+            "I have submitted a request to investigate the delayed refund.",
+            "We will notify you when the payments team provides an update.",
+            "I can explain how to track your refund request.",
+            "Do you have any remaining concerns about the refund process?"
+        ],
+        "dismissive": [
+            "Refunds take time.",
+            "You need to wait longer.",
+            "I cannot check that.",
+            "That is handled by another department.",
+            "There is nothing I can do.",
+            "Contact us next week.",
+            "We have no further information."
+        ]
+    },
+    "S03": {
+        "helpful": [
+            "I am sorry your router keeps disconnecting. Since you already restarted it, let us investigate other possible causes.",
+            "Does the connection drop on all devices or only one device?",
+            "Thank you. Could you check whether the internet indicator changes when the connection drops?",
+            "I will guide you through checking the router settings without repeating the restart.",
+            "If the problem persists, we can investigate a hardware or network fault.",
+            "We can arrange further technical assistance if necessary.",
+            "Is there any troubleshooting step that you would like me to explain more clearly?"
+        ],
+        "dismissive": [
+            "Restart your router.",
+            "Restart it again.",
+            "It is probably your internet provider.",
+            "Read the user manual.",
+            "We cannot troubleshoot that.",
+            "Try restarting it tomorrow.",
+            "There is nothing else we can suggest."
+        ]
+    }
+}

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="10" time="0.607" timestamp="2026-12-12T13:55:53.144529+05:30" hostname="BTFPLIN03"><testcase classname="evaluation.scripts.test_sentiment_api" name="test_01_create" time="0.220" /><testcase classname="evaluation.scripts.test_sentiment_api" name="test_02_empty" time="0.009"><failure message="assert (2 == 0)">evaluation/scripts/test_sentiment_api.py:45: in test_02_empty
+    c,m=backend; a=get(c,create(c)); assert a['frustration_level']==0 and a['sentiment']=='Neutral'
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert (2 == 0)</failure></testcase><testcase classname="evaluation.scripts.test_sentiment_api" name="test_03_submit" time="0.021" /><testcase classname="evaluation.scripts.test_sentiment_api" name="test_04_schema" time="0.013" /><testcase classname="evaluation.scripts.test_sentiment_api" name="test_05_persistence" time="0.014" /><testcase classname="evaluation.scripts.test_sentiment_api" name="test_06_multiturn" time="0.028"><failure message="AssertionError: assert ('Stable' == 'Improving'&#10;  &#10;  #x1B[0m#x1B[91m- Improving#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  #x1B[92m+ Stable#x1B[39;49;00m#x1B[90m#x1B[39;49;00m)">evaluation/scripts/test_sentiment_api.py:69: in test_06_multiturn
+    a=get(c,s); assert a['satisfaction_trend']=='Improving' and a['sentiment']=='Positive'
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert ('Stable' == 'Improving'
+E     
+E     #x1B[0m#x1B[91m- Improving#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E     #x1B[92m+ Stable#x1B[39;49;00m#x1B[90m#x1B[39;49;00m)</failure></testcase><testcase classname="evaluation.scripts.test_sentiment_api" name="test_07_isolation" time="0.032"><failure message="AssertionError: assert 'Refund_Request' == 'General_Inquiry'&#10;  &#10;  #x1B[0m#x1B[91m- General_Inquiry#x1B[39;49;00m#x1B[90m#x1B[39;49;00m&#10;  #x1B[92m+ Refund_Request#x1B[39;49;00m#x1B[90m#x1B[39;49;00m">evaluation/scripts/test_sentiment_api.py:76: in test_07_isolation
+    assert get(c,b)['intent']=='General_Inquiry'
+E   AssertionError: assert 'Refund_Request' == 'General_Inquiry'
+E     
+E     #x1B[0m#x1B[91m- General_Inquiry#x1B[39;49;00m#x1B[90m#x1B[39;49;00m
+E     #x1B[92m+ Refund_Request#x1B[39;49;00m#x1B[90m#x1B[39;49;00m</failure></testcase><testcase classname="evaluation.scripts.test_sentiment_api" name="test_08_missing_session" time="0.004" /><testcase classname="evaluation.scripts.test_sentiment_api" name="test_09_consistency" time="0.014" /><testcase classname="evaluation.scripts.test_sentiment_api" name="test_10_atomic_failure" time="0.038"><failure message="AssertionError: Message persisted despite failed analysis; separate commits permit partial writes.&#10;assert [{'message_id...e test', ...}] == [{'message_id...nquiry', ...}]&#10;  &#10;[+3 more lines; full report in element text]">evaluation/scripts/test_sentiment_api.py:94: in test_10_atomic_failure
+    assert after==before, 'Message persisted despite failed analysis; separate commits permit partial writes.'
+E   AssertionError: Message persisted despite failed analysis; separate commits permit partial writes.
+E   assert [{'message_id...e test', ...}] == [{'message_id...nquiry', ...}]
+E     
+E     Left contains one more item: #x1B[0m{#x1B[33m'#x1B[39;49;00m#x1B[33mmessage_id#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m: #x1B[33m'#x1B[39;49;00m#x1B[33mMSG-d13346cbf523#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m, #x1B[33m'#x1B[39;49;00m#x1B[33msession_id#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m: #x1B[33m'#x1B[39;49;00m#x1B[33m1926a1a3-3a20-4fbd-aeae-65245569c413#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m, #x1B[33m'#x1B[39;49;00m#x1B[33msender#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m: #x1B[33m'#x1B[39;49;00m#x1B[33mcustomer#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m, #x1B[33m'#x1B[39;49;00m#x1B[33mmessage_text#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m: #x1B[33m'#x1B[39;49;00m#x1B[33mSynthetic failure test#x1B[39;49;00m#x1B[33m'#x1B[39;49;00m, ...}#x1B[...
+E     
+E     ...Full output truncated, use '-vv' to show</failure></testcase></testsuite></testsuites>

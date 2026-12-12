@@ -1,0 +1,51 @@
+reference_id,reference_question,mapped_chunk_count,best_chunk_id,answer_token_coverage,complete_chunk_ids,status
+ACC01,How do I create a new account?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1""]",COMPLETE
+ACC02,I forgot my password. How can I reset it?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1""]",COMPLETE
+ACC03,How do I change my registered email address?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1,0.7333,[],REVIEW_PARTIAL
+ACC04,How do I enable two-factor authentication (2FA)?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2""]",COMPLETE
+ACC05,How can I delete my account?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2""]",COMPLETE
+ORD01,How can I track my order?,2,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3""]",COMPLETE
+ORD02,Can I cancel my order after placing it?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3""]",COMPLETE
+ORD03,Can I change the delivery address after ordering?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3""]",COMPLETE
+ORD04,What does the order status 'Processing' mean?,2,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4""]",COMPLETE
+ORD05,My order shows delivered but I have not received it.,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5""]",COMPLETE
+SHP01,What shipping options are available?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5""]",COMPLETE
+SHP02,Do you ship internationally?,2,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6""]",COMPLETE
+SHP03,What are your delivery hours?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6""]",COMPLETE
+SHP04,My package arrived damaged. What should I do?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6""]",COMPLETE
+SHP05,Can I pick up my order from a store?,2,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7""]",COMPLETE
+PAY01,Which payment methods do you accept?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7""]",COMPLETE
+PAY02,Why was my payment declined?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_7,0.9355,[],REVIEW_HIGH_OVERLAP
+PAY03,I was charged twice for one order. What now?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_8,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_8""]",COMPLETE
+PAY04,How do I get an invoice for my purchase?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9""]",COMPLETE
+PAY05,Is it safe to save my card on your website?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9""]",COMPLETE
+RET01,What is your return policy?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_9""]",COMPLETE
+RET02,How do I start a return?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10""]",COMPLETE
+RET03,How long does a refund take?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10""]",COMPLETE
+RET04,Who pays for return shipping?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10""]",COMPLETE
+RET05,Can I exchange an item for a different size or colour?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11""]",COMPLETE
+RET06,Can I return a product after 30 days?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11""]",COMPLETE
+PRD01,How do I know if a product is in stock?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11""]",COMPLETE
+PRD02,What warranty do your electronics carry?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_12,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_12""]",COMPLETE
+PRD03,How do I make a warranty claim?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13""]",COMPLETE
+PRD04,Where can I find the user manual for my product?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13""]",COMPLETE
+PRD05,Are your products genuine?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13""]",COMPLETE
+PRO01,How do I apply a discount code?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14""]",COMPLETE
+PRO02,Why is my promo code not working?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14""]",COMPLETE
+PRO03,How does the ShopEase Rewards program work?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_14""]",COMPLETE
+PRO04,What is ShopEase Plus and what are its benefits?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15""]",COMPLETE
+PRO05,Do you offer student or military discounts?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15""]",COMPLETE
+TEC01,The website is loading slowly or not at all. What can I do?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_15,0.5455,[],REVIEW_PARTIAL
+TEC02,The mobile app keeps crashing. How do I fix it?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17""]",COMPLETE
+TEC03,I am not receiving push notifications.,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17""]",COMPLETE
+TEC04,Which browsers and devices are supported?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17""]",COMPLETE
+TEC05,I cannot add items to my cart. What is wrong?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18""]",COMPLETE
+SEC01,How is my personal data used?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18""]",COMPLETE
+SEC02,How do I unsubscribe from marketing emails?,2,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19""]",COMPLETE
+SEC03,I think my account has been hacked. What should I do?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19""]",COMPLETE
+SEC04,How can I request a copy of my personal data?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19""]",COMPLETE
+SUP01,How can I contact customer support?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20""]",COMPLETE
+SUP02,How long does it take to get a response?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21""]",COMPLETE
+SUP03,How do I escalate an unresolved issue?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21""]",COMPLETE
+SUP04,How do I check the status of my support ticket?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21""]",COMPLETE
+SUP05,How can I give feedback or file a complaint?,1,Customer_Support_Knowledge_Base_50_QA.pdf_chunk_22,1.0,"[""Customer_Support_Knowledge_Base_50_QA.pdf_chunk_22""]",COMPLETE

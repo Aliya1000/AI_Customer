@@ -1,0 +1,293 @@
+ Customer Support Knowledge Base
+                        Sample Document for RAG Implementation
+                      Fictional company: ShopEase (e-commerce)
+                  50 Questions & Answers across 10 support scenarios
+
+
+
+      Section                                                 Prefix        Q&A Count
+
+      Account & Login                                          ACC               5
+
+      Orders & Tracking                                       ORD                5
+
+      Shipping & Delivery                                      SHP               5
+
+      Payments & Billing                                       PAY               5
+
+      Returns & Refunds                                        RET               6
+
+      Products & Warranty                                      PRD               5
+
+      Promotions & Loyalty                                     PRO               5
+
+      Technical Support (App & Website)                        TEC               5
+
+      Privacy, Security & Policies                             SEC               4
+
+      Contacting Support & Escalations                         SUP               5
+
+      Total                                                                      50
+
+
+
+Note: All company names, policies, prices and contact details are fictional and intended for
+demo/testing. Each entry has a unique ID (e.g., ACC-01) and a self-contained answer, so it can be
+chunked as one retrieval unit.
+ Account & Login
+ [ACC-01] Q1. How do I create a new account?
+    Answer: Click Sign Up on the top-right of the website or app, enter your name, email and a
+    password (minimum 8 characters, including one number), then verify your email using the link we
+    send. Verification links expire after 24 hours.
+
+ [ACC-02] Q2. I forgot my password. How can I reset it?
+    Answer: On the login page click Forgot Password, enter your registered email, and open the reset
+    link we send. The link is valid for 30 minutes. If you do not receive it, check spam or request a new
+    link.
+
+ [ACC-03] Q3. How do I change my registered email address?
+    Answer: Go to Account > Profile > Email, enter the new address and confirm with the 6-digit code
+    sent to it. For security, you will also need to enter your current password.
+
+ [ACC-04] Q4. How do I enable two-factor authentication (2FA)?
+    Answer: Go to Account > Security > Two-Factor Authentication and choose Authenticator App or
+    SMS. Scan the QR code or enter your phone number, then confirm with the code. Save the backup
+    codes shown.
+
+ [ACC-05] Q5. How can I delete my account?
+    Answer: Go to Account > Privacy > Delete Account. Deletion is permanent and removes order
+    history and saved addresses within 30 days. Open orders must be completed or cancelled first.
+
+
+ Orders & Tracking
+ [ORD-01] Q6. How can I track my order?
+    Answer: Open Account > My Orders and select the order, or use the tracking link in your shipping
+    confirmation email. Tracking updates may take up to 24 hours after dispatch to appear.
+
+ [ORD-02] Q7. Can I cancel my order after placing it?
+    Answer: Yes, if the order status is Processing. Go to My Orders > Cancel Order. Once the status is
+    Shipped, it cannot be cancelled, but you can refuse delivery or return it after receipt.
+
+ [ORD-03] Q8. Can I change the delivery address after ordering?
+    Answer: Address changes are possible only before the order ships. Contact support via chat with
+    your order number. Once shipped, the address cannot be changed.
+
+ [ORD-04] Q9. What does the order status 'Processing' mean?
+    Answer: Processing means payment is confirmed and the warehouse is preparing your items. This
+    typically takes 1-2 business days before the status changes to Shipped.
+
+
+
+
+ShopEase Customer Support Knowledge Base (Sample)                                                     Page 2
+ [ORD-05] Q10. My order shows delivered but I have not received it.
+    Answer: Wait 24 hours, as carriers sometimes scan early. Check with neighbours and around your
+    property. If it still has not arrived, contact support within 7 days and we will open a carrier
+    investigation or send a replacement.
+
+
+ Shipping & Delivery
+ [SHP-01] Q11. What shipping options are available?
+    Answer: Standard (5-7 business days, free over $50, otherwise $4.99), Express (2-3 business days,
+    $12.99) and Next-Day (order before 2 PM, $19.99). Availability depends on your location.
+
+ [SHP-02] Q12. Do you ship internationally?
+    Answer: Yes, to over 40 countries. International delivery takes 7-14 business days. Customs duties
+    and import taxes are the buyer's responsibility and are not included in the order total.
+
+ [SHP-03] Q13. What are your delivery hours?
+    Answer: Carriers deliver Monday to Saturday, 9 AM to 8 PM local time. Sunday delivery is available
+    only for Next-Day orders in selected cities.
+
+ [SHP-04] Q14. My package arrived damaged. What should I do?
+    Answer: Take photos of the package and the item, then report it within 7 days via Help > Report an
+    Issue. We will send a free replacement or a full refund, with no need to return the damaged item.
+
+ [SHP-05] Q15. Can I pick up my order from a store?
+    Answer: Yes, choose Store Pickup at checkout. You will get a ready-for-pickup email within 24
+    hours. Bring a photo ID and your order number. Orders are held for 7 days.
+
+
+ Payments & Billing
+ [PAY-01] Q16. Which payment methods do you accept?
+    Answer: We accept Visa, Mastercard, American Express, PayPal, Apple Pay, Google Pay and gift
+    cards. Cash on Delivery is available in select regions for orders under $200.
+
+ [PAY-02] Q17. Why was my payment declined?
+    Answer: Common causes are insufficient funds, incorrect card details, expired cards, or a bank
+    security block. Verify details and try again, or contact your bank. Trying a different payment method
+    also works.
+
+ [PAY-03] Q18. I was charged twice for one order. What now?
+    Answer: A second charge is usually a temporary authorization hold that drops off in 3-5 business
+    days. If both charges are completed, contact support with your order number and we will refund the
+    duplicate within 5-7 business days.
+
+
+
+
+ShopEase Customer Support Knowledge Base (Sample)                                                    Page 3
+ [PAY-04] Q19. How do I get an invoice for my purchase?
+    Answer: Go to My Orders, select the order and click Download Invoice (PDF). To add company
+    details such as a tax ID, update them under Account > Billing before ordering.
+
+ [PAY-05] Q20. Is it safe to save my card on your website?
+    Answer: Yes. Card details are tokenized and stored by our PCI-DSS compliant payment processor.
+    We never store your full card number or CVV. You can remove saved cards anytime under Account
+    > Payment Methods.
+
+
+ Returns & Refunds
+ [RET-01] Q21. What is your return policy?
+    Answer: Most items can be returned within 30 days of delivery if unused and in original packaging.
+    Final-sale items, gift cards, and personal care products are not returnable.
+
+ [RET-02] Q22. How do I start a return?
+    Answer: Go to My Orders > select the item > Return Item, choose a reason, and print the prepaid
+    label (or select drop-off/pickup). Refunds are processed after the warehouse receives the item.
+
+ [RET-03] Q23. How long does a refund take?
+    Answer: Refunds are issued within 3-5 business days after we receive and inspect your return. It
+    may take an additional 5-10 business days to appear on your statement depending on your bank.
+
+ [RET-04] Q24. Who pays for return shipping?
+    Answer: Return shipping is free for defective, damaged or incorrect items. For change-of-mind
+    returns, a $5.99 fee is deducted from the refund unless you hold a Plus membership.
+
+ [RET-05] Q25. Can I exchange an item for a different size or colour?
+    Answer: Yes. Select Exchange when starting the return and choose the new variant. If the new item
+    is in stock, it ships as soon as the return is scanned by the carrier.
+
+ [RET-06] Q26. Can I return a product after 30 days?
+    Answer: Standard returns are not accepted after 30 days. Defective items remain covered under
+    warranty (see the Warranty section) and can be claimed within the warranty period.
+
+
+ Products & Warranty
+ [PRD-01] Q27. How do I know if a product is in stock?
+    Answer: The product page shows In Stock, Low Stock (fewer than 5 units) or Out of Stock. Click
+    Notify Me on an out-of-stock item to get an email when it is available again.
+
+ [PRD-02] Q28. What warranty do your electronics carry?
+    Answer: Electronics include a 12-month limited manufacturer warranty covering defects in materials
+    and workmanship. It does not cover accidental damage, water damage, or unauthorized repairs.
+
+
+
+
+ShopEase Customer Support Knowledge Base (Sample)                                                   Page 4
+ [PRD-03] Q29. How do I make a warranty claim?
+    Answer: Go to Help > Warranty Claim, enter your order number, describe the defect, and upload
+    photos or a short video. A support agent will respond within 2 business days with repair, replacement
+    or refund options.
+
+ [PRD-04] Q30. Where can I find the user manual for my product?
+    Answer: User manuals are on the product page under the Downloads tab, and also in the Support
+    Center by searching the model number.
+
+ [PRD-05] Q31. Are your products genuine?
+    Answer: Yes. All products are sourced directly from brands or authorized distributors. Marketplace
+    sellers must pass authenticity checks, and counterfeit items are eligible for a full refund.
+
+
+ Promotions & Loyalty
+ [PRO-01] Q32. How do I apply a discount code?
+    Answer: Enter the code in the Promo Code field at checkout and click Apply. Only one code can be
+    used per order, and codes cannot be combined with gift cards or sale-item exclusions.
+
+ [PRO-02] Q33. Why is my promo code not working?
+    Answer: Codes may be expired, restricted to certain categories, require a minimum spend, or be
+    limited to first-time customers. Check the terms in the original offer email.
+
+ [PRO-03] Q34. How does the ShopEase Rewards program work?
+    Answer: Earn 1 point per $1 spent. Every 100 points equal $5 in rewards. Points expire after 12
+    months of account inactivity and are visible under Account > Rewards.
+
+ [PRO-04] Q35. What is ShopEase Plus and what are its benefits?
+    Answer: Plus costs $39/year and includes free Express shipping on all orders, free return shipping,
+    early access to sales, and double rewards points. It can be cancelled anytime from Account >
+    Membership.
+
+ [PRO-05] Q36. Do you offer student or military discounts?
+    Answer: Yes. Students and active/veteran military personnel get 10% off after verification via our
+    partner service. Start verification under Account > Discounts.
+
+
+ Technical Support (App & Website)
+ [TEC-01] Q37. The website is loading slowly or not at all. What can I do?
+    Answer: Refresh the page, clear your browser cache, try a different browser or disable extensions.
+    Check status.shopease.example for known outages. If the problem persists, contact support with
+    your browser and device details.
+
+
+
+
+ShopEase Customer Support Knowledge Base (Sample)                                                   Page 5
+ [TEC-02] Q38. The mobile app keeps crashing. How do I fix it?
+    Answer: Update to the latest app version, restart your device, and clear the app cache. If it still
+    crashes, uninstall and reinstall the app. Your account data is saved in the cloud and will not be lost.
+
+ [TEC-03] Q39. I am not receiving push notifications.
+    Answer: Ensure notifications are enabled in your phone settings for ShopEase and under App >
+    Settings > Notifications. Disable battery-saver mode, which can block background notifications.
+
+ [TEC-04] Q40. Which browsers and devices are supported?
+    Answer: We support the latest two versions of Chrome, Safari, Firefox and Edge, plus iOS 15+ and
+    Android 9+ for the mobile app.
+
+ [TEC-05] Q41. I cannot add items to my cart. What is wrong?
+    Answer: This can happen if the item went out of stock, your session expired, or cookies are
+    disabled. Log in again, enable cookies, and retry. If a quantity limit applies, a message will appear on
+    the product page.
+
+
+ Privacy, Security & Policies
+ [SEC-01] Q42. How is my personal data used?
+    Answer: We use your data to process orders, provide support and (with consent) send offers. We
+    never sell personal data. See the Privacy Policy for full details and your rights under GDPR/CCPA.
+
+ [SEC-02] Q43. How do I unsubscribe from marketing emails?
+    Answer: Click Unsubscribe at the bottom of any marketing email, or go to Account > Preferences >
+    Communications. Transactional emails, such as order updates, will still be sent.
+
+ [SEC-03] Q44. I think my account has been hacked. What should I do?
+    Answer: Immediately reset your password, enable 2FA, and review recent orders under My Orders.
+    Contact support to report unauthorized activity so we can lock the account and reverse fraudulent
+    charges.
+
+ [SEC-04] Q45. How can I request a copy of my personal data?
+    Answer: Submit a Data Access Request under Account > Privacy > Download My Data. We will
+    deliver a downloadable file within 30 days, after verifying your identity.
+
+
+ Contacting Support & Escalations
+ [SUP-01] Q46. How can I contact customer support?
+    Answer: Live chat is available 24/7 in the app and website. Phone support is open Mon-Fri 8 AM-8
+    PM and Sat 9 AM-5 PM at 1-800-555-0199. Email: support@shopease.example, with replies within
+    24 hours.
+
+
+
+
+ShopEase Customer Support Knowledge Base (Sample)                                                      Page 6
+ [SUP-02] Q47. How long does it take to get a response?
+    Answer: Live chat is answered in under 2 minutes on average. Email and web form tickets are
+    answered within 24 hours, and complex warranty or fraud cases may take up to 3 business days.
+
+ [SUP-03] Q48. How do I escalate an unresolved issue?
+    Answer: Reply to your ticket with the word ESCALATE, or ask the agent to transfer you to a
+    supervisor. Escalated cases are reviewed within 1 business day by a senior support specialist.
+
+ [SUP-04] Q49. How do I check the status of my support ticket?
+    Answer: Go to Help > My Tickets to see current status (Open, Pending, Resolved). You will also get
+    an email each time an agent updates the ticket.
+
+ [SUP-05] Q50. How can I give feedback or file a complaint?
+    Answer: Use Help > Feedback in the app, or email feedback@shopease.example. Formal
+    complaints receive an acknowledgement within 48 hours and a resolution within 10 business days.
+
+
+
+
+ShopEase Customer Support Knowledge Base (Sample)                                                    Page 7
+

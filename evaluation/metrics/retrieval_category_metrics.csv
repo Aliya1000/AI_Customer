@@ -1,0 +1,6 @@
+category,count,hit_at_1,hit_at_3,hit_at_5,complete_at_3,complete_at_5,precision_at_5,reciprocal_rank,latency_seconds
+context_dependent,5,0.0,0.6,0.8,0.6,0.8,0.16,0.2733,0.9856
+direct,15,0.8667,1.0,1.0,1.0,1.0,0.2267,0.9222,1.0611
+multi_topic,5,0.8,1.0,1.0,1.0,1.0,0.36,0.9,0.8185
+paraphrase,10,0.7,1.0,1.0,0.8,1.0,0.26,0.8333,1.0288
+troubleshooting,10,0.8,1.0,1.0,1.0,1.0,0.24,0.9,1.0657

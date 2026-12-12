@@ -1,0 +1,542 @@
+[
+    {
+        "test_id": "KB001",
+        "category": "direct",
+        "query": "How long is a password reset link valid?",
+        "history": [],
+        "relevant_reference_ids": [
+            "ACC-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB002",
+        "category": "direct",
+        "query": "What is the minimum password length for a new account?",
+        "history": [],
+        "relevant_reference_ids": [
+            "ACC-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB003",
+        "category": "direct",
+        "query": "Can I cancel an order that has already shipped?",
+        "history": [],
+        "relevant_reference_ids": [
+            "ORD-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB004",
+        "category": "direct",
+        "query": "How long does order processing normally take?",
+        "history": [],
+        "relevant_reference_ids": [
+            "ORD-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB005",
+        "category": "direct",
+        "query": "What is the cost of express shipping?",
+        "history": [],
+        "relevant_reference_ids": [
+            "SHP-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB006",
+        "category": "direct",
+        "query": "How long does international delivery take?",
+        "history": [],
+        "relevant_reference_ids": [
+            "SHP-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB007",
+        "category": "direct",
+        "query": "Which payment methods are accepted?",
+        "history": [],
+        "relevant_reference_ids": [
+            "PAY-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB008",
+        "category": "direct",
+        "query": "How do I download my purchase invoice?",
+        "history": [],
+        "relevant_reference_ids": [
+            "PAY-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB009",
+        "category": "direct",
+        "query": "What is the standard return window?",
+        "history": [],
+        "relevant_reference_ids": [
+            "RET-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB010",
+        "category": "direct",
+        "query": "How long does a refund take to reach my bank?",
+        "history": [],
+        "relevant_reference_ids": [
+            "RET-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB011",
+        "category": "direct",
+        "query": "How long is the electronics warranty?",
+        "history": [],
+        "relevant_reference_ids": [
+            "PRD-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB012",
+        "category": "direct",
+        "query": "How much does ShopEase Plus cost annually?",
+        "history": [],
+        "relevant_reference_ids": [
+            "PRO-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB013",
+        "category": "direct",
+        "query": "How many rewards points do I earn per dollar?",
+        "history": [],
+        "relevant_reference_ids": [
+            "PRO-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB014",
+        "category": "direct",
+        "query": "What is the minimum supported Android version?",
+        "history": [],
+        "relevant_reference_ids": [
+            "TEC-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB015",
+        "category": "direct",
+        "query": "Is live chat support available at midnight?",
+        "history": [],
+        "relevant_reference_ids": [
+            "SUP-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB016",
+        "category": "paraphrase",
+        "query": "I need to replace the email linked to my profile.",
+        "history": [],
+        "relevant_reference_ids": [
+            "ACC-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB017",
+        "category": "paraphrase",
+        "query": "I want an additional security check when signing in.",
+        "history": [],
+        "relevant_reference_ids": [
+            "ACC-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB018",
+        "category": "paraphrase",
+        "query": "Where can I see the current location of my parcel?",
+        "history": [],
+        "relevant_reference_ids": [
+            "ORD-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB019",
+        "category": "paraphrase",
+        "query": "I entered the wrong destination address at checkout.",
+        "history": [],
+        "relevant_reference_ids": [
+            "ORD-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB020",
+        "category": "paraphrase",
+        "query": "My bank statement shows two deductions for a single purchase.",
+        "history": [],
+        "relevant_reference_ids": [
+            "PAY-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB021",
+        "category": "paraphrase",
+        "query": "Will I lose any money if I send back an unwanted item?",
+        "history": [],
+        "relevant_reference_ids": [
+            "RET-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB022",
+        "category": "paraphrase",
+        "query": "The shirt fits badly. Can I swap it for a larger one?",
+        "history": [],
+        "relevant_reference_ids": [
+            "RET-05"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB023",
+        "category": "paraphrase",
+        "query": "Can you alert me when an unavailable product is back?",
+        "history": [],
+        "relevant_reference_ids": [
+            "PRD-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB024",
+        "category": "paraphrase",
+        "query": "I no longer want promotional messages in my inbox.",
+        "history": [],
+        "relevant_reference_ids": [
+            "SEC-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB025",
+        "category": "paraphrase",
+        "query": "I want someone senior to review my unresolved problem.",
+        "history": [],
+        "relevant_reference_ids": [
+            "SUP-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB026",
+        "category": "troubleshooting",
+        "query": "I cannot find the password reset email.",
+        "history": [],
+        "relevant_reference_ids": [
+            "ACC-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB027",
+        "category": "troubleshooting",
+        "query": "Tracking says delivered but there is no parcel at my house.",
+        "history": [],
+        "relevant_reference_ids": [
+            "ORD-05"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB028",
+        "category": "troubleshooting",
+        "query": "My package arrived with a broken product inside.",
+        "history": [],
+        "relevant_reference_ids": [
+            "SHP-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB029",
+        "category": "troubleshooting",
+        "query": "My card payment keeps getting rejected.",
+        "history": [],
+        "relevant_reference_ids": [
+            "PAY-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB030",
+        "category": "troubleshooting",
+        "query": "My discount voucher is not being accepted.",
+        "history": [],
+        "relevant_reference_ids": [
+            "PRO-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB031",
+        "category": "troubleshooting",
+        "query": "The website takes forever to load.",
+        "history": [],
+        "relevant_reference_ids": [
+            "TEC-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB032",
+        "category": "troubleshooting",
+        "query": "The mobile application closes unexpectedly.",
+        "history": [],
+        "relevant_reference_ids": [
+            "TEC-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB033",
+        "category": "troubleshooting",
+        "query": "Order notifications never appear on my phone.",
+        "history": [],
+        "relevant_reference_ids": [
+            "TEC-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB034",
+        "category": "troubleshooting",
+        "query": "Nothing happens when I try adding a product to my basket.",
+        "history": [],
+        "relevant_reference_ids": [
+            "TEC-05"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB035",
+        "category": "troubleshooting",
+        "query": "Someone appears to have accessed my account without permission.",
+        "history": [],
+        "relevant_reference_ids": [
+            "SEC-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB036",
+        "category": "multi_topic",
+        "query": "What is the return window and how long will the refund take?",
+        "history": [],
+        "relevant_reference_ids": [
+            "RET-01",
+            "RET-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB037",
+        "category": "multi_topic",
+        "query": "How do I enable two-factor authentication and change my email?",
+        "history": [],
+        "relevant_reference_ids": [
+            "ACC-04",
+            "ACC-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB038",
+        "category": "multi_topic",
+        "query": "What is the electronics warranty period and how do I submit a claim?",
+        "history": [],
+        "relevant_reference_ids": [
+            "PRD-02",
+            "PRD-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB039",
+        "category": "multi_topic",
+        "query": "How much is express shipping and how long does international delivery take?",
+        "history": [],
+        "relevant_reference_ids": [
+            "SHP-01",
+            "SHP-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB040",
+        "category": "multi_topic",
+        "query": "How do I escalate a complaint and track my existing support ticket?",
+        "history": [],
+        "relevant_reference_ids": [
+            "SUP-03",
+            "SUP-04"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB041",
+        "category": "unanswerable",
+        "query": "What is the name of the ShopEase chief executive officer?",
+        "history": [],
+        "relevant_reference_ids": [],
+        "answerable": false
+    },
+    {
+        "test_id": "KB042",
+        "category": "unanswerable",
+        "query": "What was the annual revenue of ShopEase last year?",
+        "history": [],
+        "relevant_reference_ids": [],
+        "answerable": false
+    },
+    {
+        "test_id": "KB043",
+        "category": "unanswerable",
+        "query": "Does ShopEase provide cryptocurrency staking services?",
+        "history": [],
+        "relevant_reference_ids": [],
+        "answerable": false
+    },
+    {
+        "test_id": "KB044",
+        "category": "unanswerable",
+        "query": "What is the GPS location of my delivery driver right now?",
+        "history": [],
+        "relevant_reference_ids": [],
+        "answerable": false
+    },
+    {
+        "test_id": "KB045",
+        "category": "unanswerable",
+        "query": "What is the serial number of the laptop I purchased?",
+        "history": [],
+        "relevant_reference_ids": [],
+        "answerable": false
+    },
+    {
+        "test_id": "KB046",
+        "category": "context_dependent",
+        "query": "How much longer will it take?",
+        "history": [
+            {
+                "sender": "customer",
+                "message_text": "I returned my order last week."
+            },
+            {
+                "sender": "employee",
+                "message_text": "The warehouse has received your returned item."
+            }
+        ],
+        "relevant_reference_ids": [
+            "RET-03"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB047",
+        "category": "context_dependent",
+        "query": "When does it expire?",
+        "history": [
+            {
+                "sender": "customer",
+                "message_text": "I forgot my password and requested a reset link."
+            },
+            {
+                "sender": "employee",
+                "message_text": "A reset link has been sent to your email."
+            }
+        ],
+        "relevant_reference_ids": [
+            "ACC-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB048",
+        "category": "context_dependent",
+        "query": "How long does that coverage last?",
+        "history": [
+            {
+                "sender": "customer",
+                "message_text": "My electronic device has a manufacturing defect."
+            },
+            {
+                "sender": "employee",
+                "message_text": "Your product may be covered by the electronics warranty."
+            }
+        ],
+        "relevant_reference_ids": [
+            "PRD-02"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB049",
+        "category": "context_dependent",
+        "query": "How many days does that take?",
+        "history": [
+            {
+                "sender": "customer",
+                "message_text": "I selected express delivery."
+            },
+            {
+                "sender": "employee",
+                "message_text": "Your order will be shipped using the express option."
+            }
+        ],
+        "relevant_reference_ids": [
+            "SHP-01"
+        ],
+        "answerable": true
+    },
+    {
+        "test_id": "KB050",
+        "category": "context_dependent",
+        "query": "What else should I do?",
+        "history": [
+            {
+                "sender": "customer",
+                "message_text": "My mobile app keeps crashing."
+            },
+            {
+                "sender": "employee",
+                "message_text": "You can try updating the application."
+            }
+        ],
+        "relevant_reference_ids": [
+            "TEC-02"
+        ],
+        "answerable": true
+    }
+]

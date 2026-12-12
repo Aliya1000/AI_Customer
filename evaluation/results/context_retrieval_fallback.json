@@ -1,0 +1,282 @@
+[
+  {
+    "test_id": "KB046",
+    "mode": "history_concat",
+    "query": "How much longer will it take?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "I returned my order last week."
+      },
+      {
+        "sender": "employee",
+        "message_text": "The warehouse has received your returned item."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"I returned my order last week.\"}, {\"sender\": \"employee\", \"message_text\": \"The warehouse has received your returned item.\"}]\nCustomer question: How much longer will it take?",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.882
+  },
+  {
+    "test_id": "KB046",
+    "mode": "history_rewrite",
+    "query": "How much longer will it take?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "I returned my order last week."
+      },
+      {
+        "sender": "employee",
+        "message_text": "The warehouse has received your returned item."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"I returned my order last week.\"}, {\"sender\": \"employee\", \"message_text\": \"The warehouse has received your returned item.\"}] Customer question: How much longer will it take",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_10",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.104
+  },
+  {
+    "test_id": "KB047",
+    "mode": "history_concat",
+    "query": "When does it expire?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "I forgot my password and requested a reset link."
+      },
+      {
+        "sender": "employee",
+        "message_text": "A reset link has been sent to your email."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"I forgot my password and requested a reset link.\"}, {\"sender\": \"employee\", \"message_text\": \"A reset link has been sent to your email.\"}]\nCustomer question: When does it expire?",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 0.797
+  },
+  {
+    "test_id": "KB047",
+    "mode": "history_rewrite",
+    "query": "When does it expire?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "I forgot my password and requested a reset link."
+      },
+      {
+        "sender": "employee",
+        "message_text": "A reset link has been sent to your email."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"I forgot my password and requested a reset link.\"}, {\"sender\": \"employee\", \"message_text\": \"A reset link has been sent to your email.\"}] Customer question: When does it expire",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_1",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_19",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_2",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.271
+  },
+  {
+    "test_id": "KB048",
+    "mode": "history_concat",
+    "query": "How long does that coverage last?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "My electronic device has a manufacturing defect."
+      },
+      {
+        "sender": "employee",
+        "message_text": "Your product may be covered by the electronics warranty."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"My electronic device has a manufacturing defect.\"}, {\"sender\": \"employee\", \"message_text\": \"Your product may be covered by the electronics warranty.\"}]\nCustomer question: How long does that coverage last?",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_12",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_0"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.182
+  },
+  {
+    "test_id": "KB048",
+    "mode": "history_rewrite",
+    "query": "How long does that coverage last?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "My electronic device has a manufacturing defect."
+      },
+      {
+        "sender": "employee",
+        "message_text": "Your product may be covered by the electronics warranty."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"My electronic device has a manufacturing defect.\"}, {\"sender\": \"employee\", \"message_text\": \"Your product may be covered by the electronics warranty.\"}] Customer question: How long does that coverage last",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_12",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_13",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_11",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_0"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.249
+  },
+  {
+    "test_id": "KB049",
+    "mode": "history_concat",
+    "query": "How many days does that take?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "I selected express delivery."
+      },
+      {
+        "sender": "employee",
+        "message_text": "Your order will be shipped using the express option."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"I selected express delivery.\"}, {\"sender\": \"employee\", \"message_text\": \"Your order will be shipped using the express option.\"}]\nCustomer question: How many days does that take?",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 0.851
+  },
+  {
+    "test_id": "KB049",
+    "mode": "history_rewrite",
+    "query": "How many days does that take?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "I selected express delivery."
+      },
+      {
+        "sender": "employee",
+        "message_text": "Your order will be shipped using the express option."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"I selected express delivery.\"}, {\"sender\": \"employee\", \"message_text\": \"Your order will be shipped using the express option.\"}] Customer question: How many days does that take",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_5",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_6",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_3",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_4",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_21"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.313
+  },
+  {
+    "test_id": "KB050",
+    "mode": "history_concat",
+    "query": "What else should I do?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "My mobile app keeps crashing."
+      },
+      {
+        "sender": "employee",
+        "message_text": "You can try updating the application."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"My mobile app keeps crashing.\"}, {\"sender\": \"employee\", \"message_text\": \"You can try updating the application.\"}]\nCustomer question: What else should I do?",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_22",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_16",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.108
+  },
+  {
+    "test_id": "KB050",
+    "mode": "history_rewrite",
+    "query": "What else should I do?",
+    "history": [
+      {
+        "sender": "customer",
+        "message_text": "My mobile app keeps crashing."
+      },
+      {
+        "sender": "employee",
+        "message_text": "You can try updating the application."
+      }
+    ],
+    "status": "PASS",
+    "effective_query": "Conversation: [{\"sender\": \"customer\", \"message_text\": \"My mobile app keeps crashing.\"}, {\"sender\": \"employee\", \"message_text\": \"You can try updating the application.\"}] Customer question: What else should I do",
+    "chunk_ids": [
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_17",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_22",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_20",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_16",
+      "Customer_Support_Knowledge_Base_50_QA.pdf_chunk_18"
+    ],
+    "hit_at_1": 1,
+    "hit_at_3": 1,
+    "hit_at_5": 1,
+    "latency_seconds": 1.26
+  }
+]

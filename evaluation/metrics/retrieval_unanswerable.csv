@@ -1,0 +1,6 @@
+test_id,query,returned_count,top_score
+KB041,What is the name of the ShopEase chief executive officer?,5,0.19639995700000001
+KB042,What was the annual revenue of ShopEase last year?,5,0.20328933000000002
+KB043,Does ShopEase provide cryptocurrency staking services?,5,0.223134726
+KB044,What is the GPS location of my delivery driver right now?,5,0.18779057300000002
+KB045,What is the serial number of the laptop I purchased?,5,0.14404207500000002
