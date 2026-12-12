@@ -1,15 +1,10 @@
 import pytest
 from pydantic import ValidationError
 from backend.app.schemas.agent_outputs import (
-    AgentOutputs,
-    Article,
-    EvaluationAndCoachingOutput,
-    FAQ,
-    KnowledgeRetrievalOutput,
-    ProductInformationOutput,
-    QueryAnalysisOutput,
-    ResponseGenerationOutput,
-    SupervisorOutput,
+    CustomerSimulationOutput,
+    TurnAnalysis,
+    KnowledgeRecommendationOutput,
+    TurnOutput,
 )
 from backend.app.schemas.knowledge import (
     KnowledgeDocCreate,
@@ -176,7 +171,37 @@ def test_session_response_full_serialization():
     resp = SessionResponse(**data)
     assert resp.session_id == "SES-2026-0001"
     assert resp.status == "active"
-    assert resp.agent_outputs is None
+    assert resp.initial_turn is None
+
+
+def test_agent_output_schemas_validate_turn_contracts():
+    simulation = CustomerSimulationOutput(
+        customer_message="My watch battery drains quickly.",
+        turn_number=1,
+        current_emotion="worried",
+        conversation_state="continuing",
+    )
+    analysis = TurnAnalysis(
+        intent="technical_problem",
+        emotion="worried",
+        frustration_level=4,
+        satisfaction_trend="stable",
+        confidence=0.9,
+        reasoning="The customer describes a battery problem.",
+    )
+    knowledge = KnowledgeRecommendationOutput(
+        query_used="watch battery draining after update",
+        no_relevant_result=True,
+    )
+    output = TurnOutput(
+        message_id="MSG-1",
+        turn_number=1,
+        customer_simulation=simulation,
+        turn_analysis=analysis,
+        knowledge_recommendation=knowledge,
+    )
+    assert output.turn_analysis.frustration_level == 4
+    assert output.knowledge_recommendation.recommendations == []
 
 
 # ==============================================================================
