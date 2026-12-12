@@ -52,6 +52,10 @@ class RetrieveRequest(BaseModel):
         default=True,
         description="Whether to rewrite and optimize the query for improved Pinecone relevance"
     )
+    summarize: Optional[bool] = Field(
+        default=True,
+        description="Whether to generate an LLM summary as well as return retrieved chunks"
+    )
     filter: Optional[Dict[str, Any]] = Field(
         default=None,
         description="Optional Pinecone metadata filter (e.g. {'file_type': 'pdf'})"
@@ -85,7 +89,6 @@ class HealthResponse(BaseModel):
     pinecone_connected: bool = Field(description="Whether connected to live Pinecone index")
     index_name: str = Field(description="Target Pinecone index name")
     metric: str = Field(default="dotproduct")
-    mock_mode: bool = Field(description="True if running in mock/offline mode")
 
 
 class StatsResponse(BaseModel):
@@ -93,5 +96,3 @@ class StatsResponse(BaseModel):
     index_name: str
     dimension: int
     metric: str
-    mock_mode: bool
-    bm25_fitted: bool

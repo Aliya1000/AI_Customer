@@ -42,14 +42,17 @@ Creates a new support session in SQL.
 Returns all sessions ordered by `created_at DESC`.
 
 ### `GET /api/sessions/{id}`
-Returns session metadata + latest AI agent snapshot (if available).
+Returns session metadata and the saved conversation-memory summary. Per-turn agent output is available from `GET /api/sessions/{id}/turn-outputs`.
+
+### `POST /api/sessions/{id}/end`
+Ends an active session by setting `status` to `completed`. Repeating the request for a completed session returns its current record. New messages and image-agent requests are rejected after ending.
 
 ---
 
 ## 2. Messages & Hybrid AI Agent Pipeline
 
 ### `POST /api/sessions/{id}/messages`
-Saves a message (`employee` or `customer`), runs query analysis and knowledge retrieval, and returns those two output sections with the saved message.
+Saves the employee/customer message. In simulator mode, an employee message triggers a live customer turn. For each customer message, the sentiment agent and knowledge recommendation agent run concurrently and their output is stored for that turn.
 
 **Request Body:**
 ```json
@@ -59,7 +62,7 @@ Saves a message (`employee` or `customer`), runs query analysis and knowledge re
 }
 ```
 
-**Response (`200 OK`):**
+**Response (`201 Created`):**
 ```json
 {
   "saved_message": {
@@ -76,30 +79,39 @@ Saves a message (`employee` or `customer`), runs query analysis and knowledge re
     "message_text": "Thank you, how long will the replacement take?",
     "timestamp": "2026-11-21T14:35:04Z"
   },
-  "agent_outputs": {
-    "query_analysis": {
-      "summary": "Customer received physically damaged hardware with ANC defect.",
-      "intent": "Warranty Replacement Request",
-      "sentiment": "Frustrated (De-escalating)"
+  "turn_output": {
+    "message_id": "MSG-102",
+    "turn_number": 1,
+    "customer_simulation": {
+      "customer_message": "Thank you. How long will the replacement take?",
+      "turn_number": 1,
+      "current_emotion": "calm",
+      "conversation_state": "continuing"
     },
-    "knowledge_retrieval": {
-      "summary": "Retrieved Damaged-on-Arrival (DOA) Return Policy & ANC Troubleshooting.",
-      "articles": [
+    "turn_analysis": {
+      "intent": "delivery_delay",
+      "emotion": "worried",
+      "frustration_level": 3,
+      "satisfaction_trend": "improving",
+      "confidence": 0.8,
+      "reasoning": "The customer reports a long wait and says this is a repeated request."
+    },
+    "knowledge_recommendation": {
+      "query_used": "headphone replacement dispatch and delivery timeframe",
+      "recommendations": [
         {
-          "title": "DOA Hardware Replacement Policy",
+          "chunk_id": "KB-1",
+          "title": "Replacement Shipping Policy",
           "source": "warranty_guidelines_v3.pdf",
-          "relevance_score": 0.96,
-          "snippet": "Items damaged in transit qualify for express 48-hour replacement."
+          "section": "Replacement delivery",
+          "snippet": "Replacement delivery timeframe from the retrieved policy chunk.",
+          "relevance_score": 0.84,
+          "type": "policy",
+          "reason": "This chunk states the dispatch and delivery timeframe for replacements."
         }
       ],
-      "faqs": [
-        { "question": "Does warranty cover transit damage?", "answer": "Yes, within 30 days with photo verification." }
-      ],
-      "troubleshooting_steps": [
-        "Confirm order ID and photo of crack",
-        "Issue prepaid RMA return label",
-        "Dispatch express replacement unit"
-      ]
+      "no_relevant_result": false,
+      "summary": "The policy provides the replacement delivery timeframe [warranty_guidelines_v3.pdf#KB-1]."
     }
   }
 }
@@ -107,6 +119,9 @@ Saves a message (`employee` or `customer`), runs query analysis and knowledge re
 
 ### `GET /api/sessions/{id}/messages`
 Returns chronological list of messages for `session_id`.
+
+### `GET /api/sessions/{id}/turn-outputs`
+Returns the customer simulation, sentiment analysis, and knowledge recommendation saved for each customer message. Agent results are persisted atomically per message in `agent_turn_outputs`.
 
 ---
 

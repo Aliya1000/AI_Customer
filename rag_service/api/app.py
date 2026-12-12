@@ -16,7 +16,7 @@ async def lifespan(app: FastAPI):
     """Lifespan event handler for startup and shutdown resource management."""
     # Initialize service singleton and verify Pinecone index on startup
     service = get_rag_service()
-    print(f"Starting RAG Microservice (Pinecone Index: {settings.pinecone_index_name}, Mock Mode: {service.mock_mode})")
+    print(f"Starting RAG Microservice (Pinecone Index: {settings.pinecone_index_name})")
     yield
     print("Shutting down RAG Microservice.")
 

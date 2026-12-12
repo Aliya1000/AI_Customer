@@ -11,6 +11,21 @@
   gap: 12px;
 }
 
+.session-ended-notice {
+  margin: 10px 14px 0;
+  padding: 10px 12px;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-sm);
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 900px) {
+  .topbar-actions { flex-wrap: wrap; justify-content: flex-end; }
+  .topbar-actions select { flex: 1 1 200px; }
+}
+
 .console-banner-meta {
   display: flex;
   flex-wrap: wrap;

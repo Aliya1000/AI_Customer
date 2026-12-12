@@ -1,6 +1,7 @@
-from datetime import datetime, timezone
+import asyncio
+from datetime import datetime, timedelta, timezone
 import logging
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 from fastapi import HTTPException
 
 try:
@@ -8,19 +9,19 @@ try:
     from backend.app.supabase_client import (
         MessageRepository,
         SessionRepository,
-        ProductRepository,
     )
-    from backend.app.llm.fallback_service import FallbackLLMService
+    from backend.app.llm.llm_service import LiveLLMService
     from backend.app.llm.simulator import CustomerSimulator
+    from backend.app.services.turn_service import TurnService
 except ImportError:
     from app.schemas.message import MessageCreate, MessageResponse, SendMessageResponse
     from app.supabase_client import (
         MessageRepository,
         SessionRepository,
-        ProductRepository,
     )
-    from app.llm.fallback_service import FallbackLLMService
+    from app.llm.llm_service import LiveLLMService
     from app.llm.simulator import CustomerSimulator
+    from app.services.turn_service import TurnService
 
 try:
     from backend.app.services.rag_client import RAGServiceClient
@@ -35,28 +36,35 @@ class MessageService:
         self,
         message_repo: Optional[MessageRepository] = None,
         session_repo: Optional[SessionRepository] = None,
-        product_repo: Optional[ProductRepository] = None,
-        llm_service: Optional[FallbackLLMService] = None,
+        llm_service: Optional[LiveLLMService] = None,
         simulator: Optional[CustomerSimulator] = None,
         rag_client: Optional[RAGServiceClient] = None,
+        turn_service: Optional[TurnService] = None,
     ):
         self.message_repo = message_repo or MessageRepository()
         self.session_repo = session_repo or SessionRepository()
-        self.product_repo = product_repo or ProductRepository()
-        self.llm_service = llm_service or FallbackLLMService()
+        self.llm_service = llm_service or LiveLLMService()
         self.simulator = simulator or CustomerSimulator(self.llm_service)
         self.rag_client = rag_client or RAGServiceClient()
+        self.turn_service = turn_service or TurnService(
+            llm_service=self.llm_service,
+            rag_client=self.rag_client,
+            message_repo=self.message_repo,
+            session_repo=self.session_repo,
+        )
 
     async def send_message(self, session_id: str, payload: MessageCreate) -> SendMessageResponse:
         session = self.session_repo.get_session(session_id)
         if not session:
             raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
+        if session.get("status", "active") != "active":
+            raise HTTPException(status_code=409, detail="This session has ended and cannot accept messages")
 
         # Whitespace validation
         if not payload.message_text or not payload.message_text.strip():
             raise HTTPException(status_code=422, detail="message_text cannot be empty or whitespace-only")
 
-        # 1. Save incoming message
+        # Save the message supplied by the employee/customer.
         saved_rec = self.message_repo.create_message(
             session_id=session_id,
             sender=payload.sender,
@@ -64,50 +72,69 @@ class MessageService:
         )
         saved_message = MessageResponse(**saved_rec)
 
-        # 2. Simulator mode: trigger simulated reply if sender is employee
+        # In simulator mode, the customer agent responds to each employee turn.
         simulated_reply: Optional[MessageResponse] = None
         if session.get("interaction_mode") == "simulator" and payload.sender == "employee":
-            history = self.message_repo.get_messages_for_session(session_id)
-            sim_text = self.simulator.generate_reply(session, history)
+            session, history = await self.turn_service.compact_history(
+                session,
+                self.message_repo.get_messages_for_session(session_id),
+            )
+            customer_turn = sum(
+                1 for item in self.message_repo.get_messages_for_session(session_id)
+                if item.get("sender") == "customer"
+            ) + 1
+            try:
+                simulation = await asyncio.to_thread(
+                    self.simulator.generate_turn,
+                    session,
+                    history,
+                    session.get("conversation_summary", ""),
+                    customer_turn,
+                )
+            except RuntimeError as e:
+                raise HTTPException(status_code=503, detail=str(e)) from e
 
-            sim_ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-            if sim_ts < saved_message.timestamp:
-                sim_ts = saved_message.timestamp
+            saved_at = datetime.fromisoformat(saved_message.timestamp.replace("Z", "+00:00"))
+            sim_at = max(datetime.now(timezone.utc), saved_at + timedelta(microseconds=1))
+            sim_ts = sim_at.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
             sim_rec = self.message_repo.create_message(
                 session_id=session_id,
                 sender="customer",
-                message_text=sim_text,
+                message_text=simulation.customer_message,
                 timestamp=sim_ts,
             )
             simulated_reply = MessageResponse(**sim_rec)
+        else:
+            simulation = None
 
-        # 3. Retrieve RAG context chunks
-        all_messages = self.message_repo.get_messages_for_session(session_id)
-        rag_chunks = []
-        try:
-            rag_chunks = await self.rag_client.retrieve_relevant_information(
-                query=payload.message_text,
-                session_id=session_id,
-                top_k=3,
-            )
-        except Exception as e:
-            logger.warning(f"RAG retrieval during send_message failed: {e}")
-            rag_chunks = []
-
-        # 4. Generate structured AgentOutputs
-        product = self._lookup_product(session.get("product_name", ""))
-        agent_outputs = self.llm_service.generate_agent_outputs(
-            session=session,
-            messages=all_messages,
-            rag_context=rag_chunks,
-            product=product,
+        customer_turn_message = simulated_reply or (
+            saved_message if payload.sender == "customer" else None
         )
+        turn_output = None
+        if customer_turn_message is not None:
+            all_messages = self.message_repo.get_messages_for_session(session_id)
+            target_record = next(
+                message for message in all_messages
+                if message.get("message_id") == customer_turn_message.message_id
+            )
+            try:
+                turn_output = await self.turn_service.process_customer_turn(
+                    session=session,
+                    customer_message=target_record,
+                    history=all_messages,
+                    customer_simulation=simulation,
+                )
+            except RuntimeError as e:
+                raise HTTPException(status_code=503, detail=str(e)) from e
+            except Exception as e:
+                logger.exception("Turn agents failed for message %s", customer_turn_message.message_id)
+                raise HTTPException(status_code=503, detail="Turn analysis or knowledge retrieval failed") from e
 
         return SendMessageResponse(
             saved_message=saved_message,
             simulated_customer_reply=simulated_reply,
-            agent_outputs=agent_outputs,
+            turn_output=turn_output,
         )
 
     def get_messages(self, session_id: str) -> List[MessageResponse]:
@@ -117,15 +144,7 @@ class MessageService:
         messages = self.message_repo.get_messages_for_session(session_id)
         return [MessageResponse(**m) for m in messages]
 
-    def _lookup_product(self, product_name: str) -> Optional[Dict[str, Any]]:
-        if not product_name:
-            return None
-        prod = self.product_repo.get_by_name(product_name)
-        if prod:
-            return prod
-        p_name_lower = product_name.lower().strip()
-        for p in self.product_repo.list_products():
-            item_name = p.get("product_name", "").lower().strip()
-            if p_name_lower == item_name or p_name_lower in item_name or item_name in p_name_lower:
-                return p
-        return None
+    def get_turn_outputs(self, session_id: str):
+        if not self.session_repo.get_session(session_id):
+            raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
+        return self.turn_service.list_turn_outputs(session_id)

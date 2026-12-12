@@ -23,14 +23,14 @@ def handle_index(args):
     """Indexes files or directories into Pinecone with hybrid vectors."""
     console.print(Panel("[bold green]Pinecone Hybrid Search - Document Indexer[/bold green]"))
 
-    pipeline = HybridRAGPipeline(mock_mode=args.mock)
+    pipeline = HybridRAGPipeline()
     target = Path(args.target)
 
     if not target.exists():
         console.print(f"[bold red]Target path does not exist:[/bold red] {target}")
         sys.exit(1)
 
-    console.print(f"Indexing target: [cyan]{target}[/cyan] (Mock mode: {pipeline.mock_mode})")
+    console.print(f"Indexing target: [cyan]{target}[/cyan]")
     count = pipeline.ingest_files(target)
     console.print(f"[bold green]Successfully indexed {count} document chunks![/bold green]")
 
@@ -39,7 +39,7 @@ def handle_search(args):
     """Executes raw hybrid search and displays ranked results with scores."""
     console.print(Panel(f"[bold blue]Hybrid Search[/bold blue]\nQuery: [yellow]{args.query}[/yellow]\nAlpha: {args.alpha} (0.0=BM25, 1.0=Dense, 0.5=Hybrid)"))
 
-    pipeline = HybridRAGPipeline(mock_mode=args.mock, alpha=args.alpha, top_k=args.top_k)
+    pipeline = HybridRAGPipeline(alpha=args.alpha, top_k=args.top_k)
     results = pipeline.search(query=args.query, alpha=args.alpha, top_k=args.top_k)
 
     if not results:
@@ -70,7 +70,7 @@ def handle_query(args):
     """Runs complete RAG: Hybrid Retrieval -> LLM -> LangChain Output Parser."""
     console.print(Panel(f"[bold magenta]RAG Pipeline Query[/bold magenta]\nQuestion: [yellow]{args.question}[/yellow]\nAlpha: {args.alpha} | Structured Output: {args.structured}"))
 
-    pipeline = HybridRAGPipeline(mock_mode=args.mock, alpha=args.alpha, top_k=args.top_k)
+    pipeline = HybridRAGPipeline(alpha=args.alpha, top_k=args.top_k)
     output = pipeline.query(
         question=args.question,
         alpha=args.alpha,
@@ -125,7 +125,7 @@ def handle_demo(args):
     console.print("[bold cyan]Step 1: Document Ingestion and Parsing[/bold cyan]")
     console.print("Ingesting Markdown, Text, and JSON documents using LangChain Loaders & Recursive Splitter...")
 
-    pipeline = HybridRAGPipeline(mock_mode=args.mock or not bool(settings.pinecone_api_key))
+    pipeline = HybridRAGPipeline()
     pipeline.ingest_files(sample_dir)
 
     # Demonstrate Hybrid Search with different alpha weights
@@ -173,14 +173,12 @@ def main():
     # Index command
     idx_parser = subparsers.add_parser("index", help="Index documents into Pinecone")
     idx_parser.add_argument("target", help="File or directory path to index")
-    idx_parser.add_argument("--mock", action="store_true", help="Run with in-memory mock store instead of live Pinecone")
 
     # Search command
     search_parser = subparsers.add_parser("search", help="Execute hybrid search query")
     search_parser.add_argument("query", help="Query string")
     search_parser.add_argument("--alpha", type=float, default=settings.hybrid_alpha, help="Alpha weight: 0.0=BM25, 1.0=Dense, 0.5=Hybrid")
     search_parser.add_argument("--top-k", type=int, default=settings.top_k, help="Number of results to retrieve")
-    search_parser.add_argument("--mock", action="store_true", help="Run in mock mode")
 
     # Query command
     query_parser = subparsers.add_parser("query", help="Run full RAG pipeline (Retrieve + Generate + Parse)")
@@ -188,11 +186,9 @@ def main():
     query_parser.add_argument("--alpha", type=float, default=settings.hybrid_alpha, help="Alpha weight")
     query_parser.add_argument("--top-k", type=int, default=settings.top_k, help="Top K context chunks")
     query_parser.add_argument("--no-structured", dest="structured", action="store_false", help="Use StrOutputParser instead of PydanticOutputParser")
-    query_parser.add_argument("--mock", action="store_true", help="Run in mock mode")
 
     # Demo command
     demo_parser = subparsers.add_parser("demo", help="Run end-to-end sample walkthrough")
-    demo_parser.add_argument("--mock", action="store_true", help="Force mock mode")
 
     args = parser.parse_args()
 

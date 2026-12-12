@@ -121,7 +121,7 @@ def redirect_coaching_report(request: Request) -> RedirectResponse:
     return _clean_redirect("/coaching-report", request)
 
 
-# 8. Dynamic fallback for any additional HTML screens
+# 8. Dynamic route for additional HTML screens
 @router.get("/{screen_name}.html")
 def dynamic_screen(screen_name: str, request: Request) -> RedirectResponse:
     """Redirects any additional .html screen to its clean path."""

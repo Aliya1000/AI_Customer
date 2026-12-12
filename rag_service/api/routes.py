@@ -107,7 +107,7 @@ async def retrieve_relevant_information(
 
 @router.post(
     "/multimodal/diagnose",
-    summary="Analyze hardware/product defect image with VLM",
+    summary="Extract visual content from an uploaded image with a VLM",
 )
 async def diagnose_product_image(
     file: UploadFile = File(...),
@@ -116,24 +116,21 @@ async def diagnose_product_image(
 ):
     try:
         content = await file.read()
-        vlm = VLMImageParser(mock_mode=False)
-        extracted_text = vlm.parse_image(content, filename=file.filename or "uploaded_image.png")
+        vlm = VLMImageParser()
+        documents = vlm.parse_image_bytes(content, filename=file.filename or "uploaded_image.png")
+        extracted_text = "\n\n".join(document.page_content for document in documents)
         return {
             "session_id": session_id,
             "filename": file.filename,
             "notes": notes,
             "extracted_text": extracted_text,
-            "status": "diagnosed"
+            "status": "analyzed"
         }
     except Exception as e:
-        # Fallback response if VLM is offline
-        return {
-            "session_id": session_id,
-            "filename": file.filename,
-            "notes": notes,
-            "extracted_text": f"Visual inspection note: Hardware component analyzed. Detail: {notes or 'No visible catastrophic defect.'}",
-            "status": "diagnosed_offline"
-        }
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Image analysis unavailable: {e}",
+        ) from e
 
 
 @router.get(

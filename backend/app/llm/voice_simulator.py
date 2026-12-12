@@ -28,22 +28,12 @@ class VoiceSimulatorEngine:
         self.voice_persona = voice_persona
 
     def speech_to_text(self, audio_bytes: bytes) -> str:
-        """Transcribe incoming employee speech."""
-        return "I apologize for the delay. Let me check your order details right away."
+        """Voice transcription is unavailable until an STT provider is configured."""
+        raise RuntimeError("Voice transcription is not implemented; configure an STT provider")
 
     def text_to_speech(self, text: str, persona: str = "Angry") -> bytes:
-        """Synthesize simulated customer speech based on persona tone."""
-        # Returns audio bytes stub
-        return b"RIFF....WAVEfmt ...."
+        """Speech synthesis is unavailable until a TTS provider is configured."""
+        raise RuntimeError("Speech synthesis is not implemented; configure a TTS provider")
 
     def process_turn(self, session_id: str, audio_bytes: bytes, persona: str = "Patient") -> AudioTurnResponse:
-        transcription = self.speech_to_text(audio_bytes)
-        reply = f"Thank you for checking. How long will the replacement process take?"
-        return AudioTurnResponse(
-            session_id=session_id,
-            transcribed_text=transcription,
-            response_text=reply,
-            audio_base64_reply=None,
-            customer_tone=persona,
-            latency_ms=120,
-        )
+        raise RuntimeError("Voice turns are not implemented; configure STT, LLM, and TTS providers")

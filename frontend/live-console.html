@@ -49,6 +49,8 @@
         </div>
         <div class="topbar-actions">
           <select id="sessionSelector" style="width:220px;" aria-label="Select active session"></select>
+          <span class="badge badge-neutral" id="sessionStatusBadge">No session</span>
+          <button class="btn btn-danger btn-sm" id="endSessionBtn" type="button" disabled>End Session</button>
           <a id="viewReportLink" href="coaching-report" class="btn btn-secondary btn-sm">View Report</a>
         </div>
       </header>
@@ -77,6 +79,9 @@
               <span class="badge badge-neutral" id="msgCountBadge">0 msgs</span>
             </div>
             <div class="chat-messages" id="chatMessages"></div>
+            <div id="sessionEndedNotice" class="session-ended-notice hidden" role="status">
+              This session has ended. Messages and agent runs are disabled.
+            </div>
             <form class="chat-composer" id="chatForm">
               <textarea id="employeeMessageInput" placeholder="Type your support reply to the customer..." required></textarea>
               <div class="composer-actions">
@@ -99,11 +104,15 @@
               <!-- Query Analysis -->
               <div class="agent-card">
                 <div class="agent-card-header">
-                  <span class="agent-title">Query Analysis</span>
+                  <span class="agent-title">Intent & Sentiment Agent</span>
                 </div>
                 <div class="agent-content">
+                  <div class="agent-kv"><span>Turn:</span><strong id="analysisTurn">—</strong></div>
                   <div class="agent-kv"><span>Intent:</span><strong id="qaIntent">—</strong></div>
-                  <div class="agent-kv"><span>Sentiment:</span><strong id="qaSentiment">—</strong></div>
+                  <div class="agent-kv"><span>Emotion:</span><strong id="qaSentiment">—</strong></div>
+                  <div class="agent-kv"><span>Frustration:</span><strong id="frustrationLevel">—</strong></div>
+                  <div class="agent-kv"><span>Satisfaction trend:</span><strong id="satisfactionTrend">—</strong></div>
+                  <div class="agent-kv"><span>Confidence:</span><strong id="analysisConfidence">—</strong></div>
                   <p id="qaSummary" style="margin-top:6px;">—</p>
                 </div>
               </div>
@@ -111,9 +120,13 @@
               <!-- Knowledge Retrieval -->
               <div class="agent-card">
                 <div class="agent-card-header">
-                  <span class="agent-title">Knowledge Retrieval (RAG)</span>
+                  <span class="agent-title">Knowledge Recommendation Agent</span>
                 </div>
-                <div class="agent-content" id="krSummary">—</div>
+                <div class="agent-content">
+                  <div class="agent-kv"><span>Query used:</span><strong id="queryUsed">—</strong></div>
+                  <p id="krSummary" style="margin-top:6px;">—</p>
+                  <p id="noRelevantResult" class="helper-text" style="margin-top:6px;"></p>
+                </div>
               </div>
             </div>
           </section>
@@ -122,20 +135,12 @@
           <section class="console-panel">
             <div class="panel-header">
               <h3>Retrieved Knowledge</h3>
-              <span class="badge badge-info">RAG Context</span>
+              <span class="badge badge-info" id="turnStateBadge">RAG Context</span>
             </div>
             <div class="panel-body">
               <div>
-                <h4 style="font-size:0.84rem; margin-bottom:6px;">Retrieved KB Articles & Sources</h4>
+                <h4 style="font-size:0.84rem; margin-bottom:6px;">Recommendations</h4>
                 <div id="rightArticlesList" style="display:flex; flex-direction:column; gap:8px;">—</div>
-              </div>
-              <div>
-                <h4 style="font-size:0.84rem; margin-bottom:6px;">Troubleshooting Steps</h4>
-                <ol class="step-list" id="rightTroubleshootingList"></ol>
-              </div>
-              <div>
-                <h4 style="font-size:0.84rem; margin-bottom:6px;">Relevant FAQs</h4>
-                <div id="rightFaqList" style="display:flex; flex-direction:column; gap:8px;"></div>
               </div>
             </div>
           </section>

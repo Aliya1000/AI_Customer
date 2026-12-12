@@ -2,9 +2,8 @@ import os
 import sys
 from pathlib import Path
 
-# Set test environment flags so unit test suites use isolated test harness
+# Set the test environment name.
 os.environ["ENVIRONMENT"] = "test"
-os.environ["FORCE_MOCK_SUPABASE"] = "true"
 
 # Ensure root is in sys.path
 root_dir = str(Path(__file__).resolve().parent)

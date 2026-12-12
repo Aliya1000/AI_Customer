@@ -1,6 +1,6 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, Field, field_validator
-from .agent_outputs import AgentOutputs
+from .agent_outputs import TurnOutput
 
 MessageSender = Literal["employee", "customer", "system"]
 
@@ -28,4 +28,8 @@ class MessageResponse(BaseModel):
 class SendMessageResponse(BaseModel):
     saved_message: MessageResponse
     simulated_customer_reply: Optional[MessageResponse] = None
-    agent_outputs: AgentOutputs
+    turn_output: Optional[TurnOutput] = None
+
+
+class TurnOutputResponse(BaseModel):
+    outputs: list[TurnOutput] = Field(default_factory=list)

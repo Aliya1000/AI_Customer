@@ -49,10 +49,11 @@ An enterprise-grade, microservice-based customer support platform. During live c
    * Every backend-to-RAG request transmits an `X-Session-ID: SES-...` header and internal shared secret. The RAG service actively validates the session against the backend's verification endpoint before returning knowledge context.
 3. **Pinecone Hybrid Search & NVIDIA NIM**:
    * Combines dense semantic vector retrieval via NVIDIA NIM (`nvidia/nemotron-3.5-embed-1b`, 1024 dimensions) with sparse keyword retrieval via BM25, dynamically scaled by alpha weighting (`alpha=0.5`).
-4. **Live LLM Inference (Zero Mock Data)**:
-   * Powered by Groq's low-latency inference using `qwen/qwen3.8-27b`. In production mode, mock fallbacks are completely disabled.
-5. **Multimodal Defect Diagnosis**:
-   * Analyzes customer-uploaded hardware defect photos using Groq VLM (`qwen/qwen3.8-27b`) and indexes visual descriptions for instant troubleshooting retrieval.
+4. **Live LLM Inference**:
+   * The customer simulator runs first. Sentiment analysis and knowledge recommendation then run concurrently for each customer message. Agent analysis, simulator replies, and coaching reports use configured live providers; knowledge search uses the RAG service. When a provider or retrieval service is unavailable, the request returns an error instead of generated sample content.
+   * Each customer turn stores the simulator output, sentiment result, and knowledge recommendation in separate fields. Conversation history remains in the messages table; after roughly 1,000 estimated tokens, older messages are summarized into session memory and recent messages stay in the prompt.
+5. **Multimodal Image Analysis**:
+   * Customer-uploaded images are processed by the configured vision model. The endpoint returns extracted visual content; it does not claim a defect classification or warranty action.
 6. **Clean URL & Stale Cache Prevention**:
    * All frontend pages use clean RESTful URLs (`/live-console`, `/dashboard`, etc.) with automatic HTTP 307 redirects for legacy `.html` requests, combined with `Cache-Control: no-cache, no-store, must-revalidate` headers.
 
@@ -73,8 +74,8 @@ AI_customer/
 │   │   ├── main.py                         # FastAPI application factory & router registration
 │   │   ├── llm/
 │   │   │   ├── coaching.py                 # Evaluation & coaching agent logic
-│   │   │   ├── fallback_service.py         # Cascading LLM caller (Groq -> OpenAI -> etc.)
-│   │   │   ├── mock_generator.py           # Offline unit-testing fixtures
+│   │   │   ├── agents.py                   # Intent/sentiment and knowledge recommendation agents
+│   │   │   ├── llm_service.py              # One configured live LLM provider; errors propagate
 │   │   │   ├── prompts.py                  # System prompts & output parser definitions
 │   │   │   └── simulator.py                # Customer persona response simulator
 │   │   ├── middleware/                     # Custom HTTP middlewares (Cache-Control, CORS)
@@ -93,6 +94,7 @@ AI_customer/
 │   │   │   ├── dataset_service.py          # Session analytics & report aggregation
 │   │   │   ├── knowledge_service.py        # Knowledge base coordination
 │   │   │   ├── message_service.py          # Conversation processing & agent coordination
+│   │   │   ├── turn_service.py             # Per-customer-turn orchestration, parallel agents & memory
 │   │   │   ├── product_service.py          # Product catalog operations
 │   │   │   ├── rag_client.py               # HTTP client calling standalone RAG service
 │   │   │   ├── report_service.py           # Coaching report generation & persistence
@@ -101,7 +103,7 @@ AI_customer/
 │   │   │   ├── client.py                   # Supabase Client factory (PyPI supabase library)
 │   │   │   ├── knowledge_repo.py           # Knowledge document metadata repository
 │   │   │   ├── message_repo.py             # Conversation messages repository
-│   │   │   ├── mock_store.py               # In-memory store for offline unit tests
+│   │   │   ├── turn_output_repo.py          # Atomic per-turn agent result persistence
 │   │   │   ├── product_repo.py             # Products catalog repository
 │   │   │   ├── report_repo.py              # Coaching reports repository
 │   │   │   ├── session_repo.py             # Support sessions repository
@@ -201,18 +203,18 @@ SUPABASE_URL=https://<your-project-id>.supabase.co
 SUPABASE_KEY=<your-anon-jwt-key>
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-secret-or-pat>
 SUPABASE_STORAGE_BUCKET=knowledge-docs
-FORCE_MOCK_SUPABASE=false
 
-# LLM Providers (Active Model: Qwen 3.8 on Groq)
+# Selected live LLM provider (no provider failover)
+LLM_PROVIDER=groq
 GROQ_API_KEY=<your-groq-api-key>
 GROQ_MODEL=qwen/qwen3.8-27b
 OPENAI_API_KEY=
-ANTHROPIC_API_KEY=
-GEMINI_API_KEY=
 
 # Allowed CORS Origins
 CORS_ORIGINS=http://localhost:5500,http://127.0.0.1:5500,http://localhost:8000,http://0.0.0.0:8000,http://localhost:8001
 ```
+
+Set `LLM_PROVIDER` to `groq` or `openai` and configure that provider's API key. The RAG service also requires Pinecone and NVIDIA embedding credentials. Both services stop at startup if required credentials or live clients are unavailable; requests do not switch providers or generate local substitute responses.
 
 ### 2. RAG Microservice Configuration (`rag_service/.env`)
 
@@ -333,7 +335,7 @@ Once both servers are running:
 
 ## Testing & Quality Assurance
 
-The repository includes a comprehensive test suite of **115 automated tests** covering unit behavior, schema contracts, screen routers, LLM fallbacks, and inter-service session verification.
+The repository includes backend and RAG test suites covering schemas, routers, repositories, LLM calls, and inter-service session verification.
 
 Run all tests:
 ```bash
@@ -346,7 +348,7 @@ uv run pytest
 
 ### Key Test Coverage:
 * **`rag_service/tests/test_session_verification.py`**: Verifies that requests without `X-Session-ID` or with invalid backend tokens receive `401 Unauthorized`.
-* **`backend/tests/test_rag_client.py`**: Validates that `RAGServiceClient` correctly constructs headers and handles graceful fallback when network limits are reached.
+* **`backend/tests/test_rag_client.py`**: Validates that `RAGServiceClient` correctly constructs headers and reports service errors.
 * **`backend/tests/test_screens.py`**: Ensures all 7 frontend screens serve clean HTML and redirect legacy `.html` requests via HTTP 307.
 * **`backend/tests/test_live_flow.py`**: End-to-end integration test validating session generation, RAG verification, and real-time coaching pipeline execution.
 

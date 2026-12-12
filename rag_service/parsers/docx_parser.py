@@ -45,8 +45,7 @@ class DocxParser:
         try:
             with zipfile.ZipFile(io.BytesIO(file_bytes)) as docx_zip:
                 if "word/document.xml" not in docx_zip.namelist():
-                    # Fallback for plain text or older format
-                    return file_bytes.decode("utf-8", errors="ignore").strip()
+                    raise ValueError(f"'{filename}' does not contain a Word document body")
 
                 xml_data = docx_zip.read("word/document.xml")
 
@@ -85,8 +84,4 @@ class DocxParser:
             return "\n\n".join(paragraphs).strip()
 
         except Exception as e:
-            # Fallback for legacy binary doc or simple text
-            decoded = file_bytes.decode("utf-8", errors="ignore")
-            # Filter non-printable ASCII
-            printable = "".join(ch for ch in decoded if ch.isprintable() or ch in "\n\r\t")
-            return printable.strip()
+            raise ValueError(f"Could not parse Word document '{filename}'") from e

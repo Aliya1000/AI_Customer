@@ -45,19 +45,17 @@ class Settings(BaseSettings):
     rag_service_url: str = "http://localhost:8001"
     rag_internal_secret: str = "rag-backend-secret-key-2026"
 
-    # Supabase credentials (optional for offline mock mode)
+    # Supabase credentials
     supabase_url: Optional[str] = None
     supabase_key: Optional[str] = None
     supabase_service_role_key: Optional[str] = None
     supabase_storage_bucket: str = "knowledge-docs"
-    force_mock_supabase: bool = False
 
     # LLM API keys & Models
+    llm_provider: str = "groq"
     groq_api_key: Optional[str] = None
     groq_model: str = "openai/gpt-oss-20b"
     openai_api_key: Optional[str] = None
-    anthropic_api_key: Optional[str] = None
-    gemini_api_key: Optional[str] = None
 
     # Pinecone / RAG settings
     pinecone_api_key: Optional[str] = None

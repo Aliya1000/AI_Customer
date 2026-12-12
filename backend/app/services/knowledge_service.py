@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-import logging
 from pathlib import Path
 from typing import List, Optional
 import uuid
@@ -23,7 +22,6 @@ try:
 except ImportError:
     from app.services.rag_client import RAGServiceClient
 
-logger = logging.getLogger("backend.app.services.knowledge_service")
 
 ALLOWED_EXTENSIONS = {
     "PDF",
@@ -95,16 +93,14 @@ class KnowledgeService:
         ctype = file.content_type or CONTENT_TYPE_MAP.get(ext, "application/octet-stream")
 
         # 1. Upload to Supabase Storage
-        try:
-            self.storage.upload_file(storage_path, content_bytes, content_type=ctype)
-        except Exception as e:
-            logger.error(f"Storage upload failed for {storage_path}: {e}")
+        self.storage.upload_file(storage_path, content_bytes, content_type=ctype)
 
         # 2. Ingest into RAG Service via URL call with SYSTEM verification
-        try:
-            await self.rag_client.ingest_uploaded_files([(filename, content_bytes)], session_id="SYSTEM")
-        except Exception as e:
-            logger.warning(f"RAG ingestion failed for {filename}: {e}")
+        ingest_result = await self.rag_client.ingest_uploaded_files(
+            [(filename, content_bytes)], session_id="SYSTEM"
+        )
+        if not ingest_result.get("success"):
+            raise RuntimeError(ingest_result.get("message") or "RAG ingestion failed")
 
         # 3. Save to knowledge repository
         doc_record = self.knowledge_repo.create_document(
@@ -129,10 +125,7 @@ class KnowledgeService:
         # 1. Remove storage asset
         storage_path = doc.get("storage_path")
         if storage_path:
-            try:
-                self.storage.delete_file(storage_path)
-            except Exception as e:
-                logger.warning(f"Storage deletion failed for {storage_path}: {e}")
+            self.storage.delete_file(storage_path)
         # 2. Delete from repository
         self.knowledge_repo.delete_document(document_id)
 

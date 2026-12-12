@@ -8,11 +8,9 @@ from fastapi.responses import StreamingResponse
 try:
     from backend.app.services.session_service import SessionService
     from backend.app.services.message_service import MessageService
-    from backend.app.llm.fallback_service import FallbackLLMService
 except ImportError:
     from app.services.session_service import SessionService
     from app.services.message_service import MessageService
-    from app.llm.fallback_service import FallbackLLMService
 
 logger = logging.getLogger("backend.app.routers.streaming")
 router = APIRouter(tags=["Real-time Streaming & WebSockets"])
@@ -55,12 +53,12 @@ manager = ConnectionManager()
 
 @router.get(
     "/sessions/{session_id}/stream",
-    summary="Server-Sent Events (SSE) token stream for suggested replies and simulator",
+    summary="Server-Sent Events token stream for the latest saved customer turn",
 )
 async def stream_session_response(session_id: str):
     """
-    Stream word-by-word token generation via SSE for real-time response generation
-    and simulation typing indicators.
+    Stream the latest persisted customer message. Generation and agent processing
+    happen through the messages endpoint so streamed text cannot bypass persistence.
     """
     session_service = SessionService()
     try:
@@ -68,21 +66,25 @@ async def stream_session_response(session_id: str):
     except HTTPException:
         raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
 
+    messages = MessageService().get_messages(session_id)
+    latest_customer_message = next(
+        (message for message in reversed(messages) if message.sender == "customer"),
+        None,
+    )
+    if latest_customer_message is None:
+        raise HTTPException(status_code=409, detail="This session has no saved customer message to stream")
+    suggested = latest_customer_message.message_text
+
     async def event_generator() -> AsyncGenerator[str, None]:
         # 1. Typing indicator start
         yield f"event: typing\ndata: {json.dumps({'status': 'typing', 'sender': 'customer'})}\n\n"
-        await asyncio.sleep(0.3)
-
-        # 2. Stream a neutral placeholder while generated reply suggestions are disabled.
-        suggested = "I understand your concern and I am here to help resolve your issue."
-
-        # 3. Tokenize by words and stream with slight jitter
+        # Stream tokens from the live generated customer reply.
         words = suggested.split(" ")
         for i, word in enumerate(words):
             token = word + (" " if i < len(words) - 1 else "")
             payload = json.dumps({"token": token, "index": i, "is_final": i == len(words) - 1})
             yield f"event: token\ndata: {payload}\n\n"
-            await asyncio.sleep(0.04)
+            await asyncio.sleep(0.02)
 
         # 4. Typing indicator complete
         yield f"event: typing\ndata: {json.dumps({'status': 'idle', 'sender': 'customer'})}\n\n"
@@ -105,6 +107,14 @@ async def websocket_session_endpoint(websocket: WebSocket, session_id: str):
     Bi-directional WebSocket for real-time typing indicators, messaging,
     and live session updates.
     """
+    session = SessionService().session_repo.get_session(session_id)
+    if not session:
+        await websocket.close(code=4404, reason="Session not found")
+        return
+    if session.get("status", "active") != "active":
+        await websocket.close(code=4409, reason="Session has ended")
+        return
+
     await manager.connect(session_id, websocket)
     try:
         while True:

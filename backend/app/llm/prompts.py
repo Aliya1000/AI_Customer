@@ -4,7 +4,11 @@ from typing import Any, List, Optional
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 
-from backend.app.schemas.agent_outputs import AgentOutputs
+from backend.app.schemas.agent_outputs import (
+    CustomerSimulationOutput,
+    KnowledgeSelection,
+    TurnAnalysis,
+)
 from backend.app.schemas.report import CoachingReportCreate
 
 
@@ -42,7 +46,7 @@ def extract_json_from_response(text: str) -> str:
 def format_conversation_history(messages: Optional[List[Any]]) -> str:
     """Formats a list of message objects or dicts into a readable transcript."""
     if not messages:
-        return "(No prior conversation messages. Customer has initiated the interaction.)"
+        return "(No prior conversation messages. This is the customer's opening message.)"
     
     lines = []
     for msg in messages:
@@ -74,24 +78,14 @@ def format_rag_context(rag_chunks: Optional[List[Any]]) -> str:
 
 
 def get_turn_guidance(persona: Optional[str], emotional_progression: Optional[str], turn_number: int) -> str:
-    """Generates turn-specific posture guidance for the customer simulator."""
+    """Describes the configured emotional path without overriding conversation evidence."""
     prog = (emotional_progression or "stable").lower()
     p = (persona or "Standard").capitalize()
 
     if prog == "escalating_to_calm":
-        if turn_number <= 1:
-            return "Express strong initial frustration, skepticism, or confusion. State your issue firmly."
-        elif turn_number == 2:
-            return "Begin to soften. Acknowledge the representative's assistance, but remain cautious."
-        else:
-            return "Fully de-escalated and cooperative. Express appreciation for the clear resolution."
+        return "Start upset, then calm only when the representative's actions credibly resolve the issue."
     elif prog == "calm_to_frustrated":
-        if turn_number <= 1:
-            return "Start polite, calm, and reasonable. Inquire about resolving the issue."
-        elif turn_number == 2:
-            return "Show noticeable impatience or irritation. Note that you expected a quicker resolution."
-        else:
-            return "Highly frustrated and demanding. Threaten escalation or request an immediate refund/replacement."
+        return "Start calm and become more frustrated only when the issue remains unresolved or support repeats failed steps."
     else:  # stable or default
         if p == "Angry":
             return "Maintain a firm, demanding, and indignant tone. Insist on prompt resolution."
@@ -106,35 +100,10 @@ def get_turn_guidance(persona: Optional[str], emotional_progression: Optional[st
 
 
 # Parsers
-agent_outputs_parser = PydanticOutputParser(pydantic_object=AgentOutputs)
+customer_simulation_parser = PydanticOutputParser(pydantic_object=CustomerSimulationOutput)
+turn_analysis_parser = PydanticOutputParser(pydantic_object=TurnAnalysis)
+knowledge_selection_parser = PydanticOutputParser(pydantic_object=KnowledgeSelection)
 coaching_report_parser = PydanticOutputParser(pydantic_object=CoachingReportCreate)
-
-
-# Query analysis and knowledge retrieval prompt
-AGENT_OUTPUTS_PROMPT = ChatPromptTemplate.from_messages([
-    ("system", (
-        "You analyze customer support conversations and retrieved knowledge.\n"
-        "Return only query analysis and relevant knowledge retrieval information.\n\n"
-        "You MUST return a single valid JSON object strictly matching the required schema.\n"
-        "Do not include any conversational filler, markdown formatting, or text outside the JSON object."
-    )),
-    ("user", (
-        "### Session Details:\n"
-        "- Interaction Mode: {interaction_mode}\n"
-        "- Product Name: {product_name}\n"
-        "- Product Context: {product_context}\n"
-        "- Customer Scenario: {customer_scenario}\n"
-        "- Customer Persona: {persona}\n"
-        "- Emotional Progression: {emotional_progression}\n\n"
-        "### Retrieved Knowledge Base Context (RAG):\n"
-        "{rag_context}\n\n"
-        "### Conversation Transcript:\n"
-        "{conversation_history}\n\n"
-        "### Schema Format Instructions:\n"
-        "{format_instructions}\n\n"
-        "Respond with the JSON object:"
-    )),
-])
 
 
 # Customer Simulator Prompt
@@ -143,7 +112,13 @@ SIMULATOR_PROMPT = ChatPromptTemplate.from_messages([
         "You are a customer communicating with a customer support representative.\n"
         "Roleplay strictly as the customer with the assigned persona, scenario, and emotional progression.\n"
         "Stay completely in character. Do NOT explain that you are an AI or simulator.\n"
-        "Respond naturally as a human customer would in a live chat interaction.\n\n"
+        "Respond naturally as a human customer would in a live chat interaction.\n"
+        "Set current_emotion from calm, confused, worried, frustrated, angry, satisfied.\n"
+        "Set conversation_state from continuing, resolved, escalated, abandoned.\n"
+        "React to the employee's latest response and whether it actually fixes the issue. If the problem remains "
+        "unresolved, repeated, or delayed, let frustration rise naturally over turns; if a credible fix is confirmed, "
+        "let the customer calm down or become satisfied. Never claim resolution without customer-visible evidence.\n"
+        "Return only JSON matching the supplied schema.\n\n"
         "Persona Definitions:\n"
         "- Patient: Polite, cooperative, willing to try troubleshooting steps, appreciative of help.\n"
         "- Impatient: Hurried, curt, avoids lengthy diagnostics, wants an immediate fix or replacement.\n"
@@ -159,9 +134,80 @@ SIMULATOR_PROMPT = ChatPromptTemplate.from_messages([
         "- Progression: {emotional_progression}\n"
         "- Current Turn: {turn_number}\n"
         "- Emotional Posture: {turn_guidance}\n\n"
+        "### Conversation Memory:\n{conversation_summary}\n\n"
         "### Conversation History:\n"
         "{conversation_history}\n\n"
-        "Write your next reply as the customer to the representative's latest message:"
+        "Write the customer's next reply to the representative's latest message. If there is no prior message, open the conversation by describing the issue from the scenario.\n"
+        "Use the conversation memory and recent transcript. The turn_number must exactly match the supplied value.\n"
+        "Schema instructions: {format_instructions}"
+    )),
+])
+
+
+TURN_ANALYSIS_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", (
+        "You are the internal intent and sentiment analysis agent for a customer support conversation. "
+        "Classify the latest customer message using the recent transcript and conversation memory. "
+        "Do not infer satisfaction from the employee's intent; use the customer's expressed response. "
+        "Return only valid JSON matching the schema."
+    )),
+    ("user", (
+        "Product: {product_name}\nProduct details: {product_context}\n"
+        "Customer message: {customer_message}\nConversation memory: {conversation_summary}\n"
+        "Recent transcript:\n{conversation_history}\n\n"
+        "Use intent values: billing_issue, refund_request, refund_status, delivery_delay, technical_problem, "
+        "account_access, cancellation, complaint, general_inquiry, other.\n"
+        "Use emotion values: calm, confused, worried, frustrated, angry, satisfied.\n"
+        "Frustration scale: 0-2 calm, 3-4 mildly annoyed, 5-6 clearly frustrated, "
+        "7-8 very frustrated, 9-10 likely to leave or escalate.\n"
+        "Satisfaction trend is relative to earlier customer turns: improving, stable, or declining; use stable when no earlier customer turn exists.\n"
+        "Schema instructions: {format_instructions}"
+    )),
+])
+
+
+KNOWLEDGE_QUERY_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", (
+        "Rewrite a customer support message as a concise knowledge-base search query. "
+        "Use the product, product details, conversation memory, and latest customer message. "
+        "Preserve exact issue details, order dates, model names, error codes, and requested outcomes. "
+        "Return only the query text, with no explanation."
+    )),
+    ("user", (
+        "Product: {product_name}\nProduct details: {product_context}\n"
+        "Conversation memory: {conversation_summary}\nRecent transcript:\n{conversation_history}\n"
+        "Latest customer message: {customer_message}"
+    )),
+])
+
+
+KNOWLEDGE_SELECTION_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", (
+        "You are the knowledge recommendation agent. Select only chunks that directly answer or guide the "
+        "customer's current issue. Every recommendation must refer to an exact chunk_id from the supplied list. "
+        "Do not invent policies, sections, facts, sources, or IDs. If no chunk is relevant, set "
+        "no_relevant_result=true and return no recommendations. Write a short summary grounded only in chunks, "
+        "with inline citations in the exact form [source#chunk_id]. Use recommendation types policy, "
+        "troubleshooting, product_guide, faq, or other. Return only JSON matching the schema."
+    )),
+    ("user", (
+        "Search query: {query_used}\nProduct: {product_name}\n"
+        "Conversation memory: {conversation_summary}\nCustomer message: {customer_message}\n"
+        "Retrieved chunks:\n{chunks}\n\nSchema instructions: {format_instructions}"
+    )),
+])
+
+
+HISTORY_SUMMARY_PROMPT = ChatPromptTemplate.from_messages([
+    ("system", (
+        "Compress customer support history into durable context for future turns. Preserve the customer's "
+        "issue, product, order/date details, steps tried and outcomes, promises made, unresolved questions, "
+        "emotion changes, and whether the problem was resolved. Do not add facts. Keep the summary under "
+        "180 words and return only the summary."
+    )),
+    ("user", (
+        "Existing conversation memory:\n{existing_summary}\n\n"
+        "Older messages to incorporate:\n{older_history}"
     )),
 ])
 
@@ -181,6 +227,7 @@ COACHING_REPORT_PROMPT = ChatPromptTemplate.from_messages([
         "- Product: {product_name}\n"
         "- Customer Scenario: {customer_scenario}\n"
         "- Customer Persona: {persona}\n\n"
+        "### Conversation Memory:\n{conversation_summary}\n\n"
         "### Conversation Transcript:\n"
         "{conversation_history}\n\n"
         "### Schema Format Instructions:\n"

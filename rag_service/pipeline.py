@@ -21,16 +21,9 @@ class HybridRAGPipeline:
 
     def __init__(
         self,
-        mock_mode: Optional[bool] = None,
         alpha: Optional[float] = None,
         top_k: Optional[int] = None,
     ):
-        # Auto-detect mock mode if Pinecone API key is missing
-        if mock_mode is None:
-            self.mock_mode = not bool(settings.pinecone_api_key)
-        else:
-            self.mock_mode = mock_mode
-
         self.alpha = alpha if alpha is not None else settings.hybrid_alpha
         self.top_k = top_k if top_k is not None else settings.top_k
 
@@ -43,7 +36,6 @@ class HybridRAGPipeline:
         # 3. Pinecone Indexer
         self.indexer = PineconeHybridIndexer(
             bm25_encoder=self.bm25_encoder,
-            mock_mode=self.mock_mode,
         )
 
         # 4. Pinecone Hybrid Retriever
@@ -52,12 +44,7 @@ class HybridRAGPipeline:
             bm25_encoder=self.bm25_encoder,
             alpha=self.alpha,
             top_k=self.top_k,
-            mock_mode=self.mock_mode,
         )
-
-        # Link mock stores if in mock mode
-        if self.mock_mode and self.indexer.mock_store is not None:
-            self.retriever._mock_store = self.indexer.mock_store
 
     def ingest_files(self, paths: Union[str, Path, List[Union[str, Path]]]) -> int:
         """Loads files using LangChain loaders/parsers, splits into chunks,
@@ -109,6 +96,5 @@ class HybridRAGPipeline:
         chain = RAGChain(
             retriever=self.retriever,
             structured=structured,
-            mock_mode=self.mock_mode,
         )
         return chain.query(question=question, alpha=alpha, top_k=top_k)

@@ -1,26 +1,13 @@
 """
 LangChain RAG Chain with Hybrid Search and Output Parsers.
 
-Supports:
-- Structured Pydantic output parsing (validated citations, confidence score, follow-ups)
-- String text output parsing
-- Mock LLM generator for offline testing
+Supports structured and text output parsing using a configured live LLM provider.
 """
 
 from typing import List, Dict, Any, Union, Optional
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate, PromptTemplate
 from langchain_core.runnables import RunnablePassthrough
-try:
-    from langchain_groq import ChatGroq
-except ImportError:
-    ChatGroq = None
-
-try:
-    from langchain_openai import ChatOpenAI
-except ImportError:
-    ChatOpenAI = None
-
 from ..config import settings
 from ..parsers.output_parsers import (
     RAGResponse,
@@ -80,38 +67,6 @@ Return only the summary text, with inline citations. Do not add a separate refer
 """
 
 
-class MockLLM:
-    """Offline mock LLM for testing RAG execution without OpenAI API keys."""
-
-    def __init__(self, structured: bool = True):
-        self.structured = structured
-
-    def invoke(self, formatted_prompt: Any) -> Union[RAGResponse, str]:
-        # Extract question and context from the prompt string representation
-        prompt_str = str(formatted_prompt)
-
-        return RAGResponse(
-            answer="[Mock LLM Response] Successfully retrieved relevant passages via Pinecone Hybrid Search. "
-                   "The dense vectors captured semantic intent while BM25 sparse vectors captured exact keyword matches.",
-            citations=[
-                Citation(
-                    source="sample_doc",
-                    chunk_id="chunk_0",
-                    snippet="Hybrid search combines dense semantic retrieval with sparse keyword matching.",
-                    relevance="Explains hybrid retrieval concept"
-                )
-            ],
-            confidence_score=0.95,
-            follow_up_questions=[
-                "How do I adjust the alpha parameter to balance keyword vs semantic search?",
-                "How does Pinecone's dotproduct metric handle hybrid search scaling?",
-            ],
-        ) if self.structured else (
-            "[Mock LLM Response] The hybrid search pipeline successfully retrieved the relevant context "
-            "using Pinecone dense + BM25 sparse representations."
-        )
-
-
 class RAGChain:
     """End-to-end RAG Chain combining Pinecone Hybrid Retriever,
 
@@ -123,44 +78,15 @@ class RAGChain:
         retriever: PineconeHybridRetriever,
         llm: Any = None,
         structured: bool = True,
-        mock_mode: Optional[bool] = None,
     ):
         self.retriever = retriever
         self.structured = structured
 
-        has_llm_key = bool(settings.groq_api_key or settings.openai_api_key)
-        if mock_mode is None:
-            self.mock_mode = False if has_llm_key else True
-        else:
-            self.mock_mode = mock_mode
-
-        # Setup Live LLM or Mock
         if llm is not None:
             self.llm = llm
-            self.mock_mode = False
-        elif not self.mock_mode and settings.groq_api_key and ChatGroq is not None:
-            self.llm = ChatGroq(
-                # Use the same provider/model configuration as VLMImageParser.
-                model=settings.groq_vlm_model or "qwen/qwen3.8-27b",
-                temperature=0.0,
-                api_key=settings.groq_api_key,
-            )
-        elif not self.mock_mode and settings.openai_api_key and ChatOpenAI is not None:
-            self.llm = ChatOpenAI(
-                model=settings.openai_model_name,
-                temperature=0.0,
-                openai_api_key=settings.openai_api_key,
-            )
-        elif not self.mock_mode:
-            # Production enforcement: do not silently switch to MockLLM
-            raise RuntimeError(
-                "Production Mode Error: Live LLM inference provider (Groq or OpenAI) is required. "
-                "No valid API key or library found, and mock responses are disabled."
-            )
         else:
-            self.llm = MockLLM(structured=structured)
+            self.llm = self._configured_llm()
 
-        # Setup Parser & Prompts
         if self.structured:
             self.parser = rag_pydantic_parser
             self.prompt = ChatPromptTemplate.from_messages([
@@ -173,6 +99,21 @@ class RAGChain:
                 ("system", TEXT_SYSTEM_PROMPT),
                 ("human", "Context:\n{context}\n\nQuestion: {question}"),
             ])
+
+    @staticmethod
+    def _configured_llm():
+        provider = settings.llm_provider
+        if provider == "groq":
+            if not settings.groq_api_key or "your_" in settings.groq_api_key.lower() or "..." in settings.groq_api_key:
+                raise RuntimeError("GROQ_API_KEY is required because LLM_PROVIDER=groq")
+            from langchain_groq import ChatGroq
+            return ChatGroq(model=settings.groq_vlm_model, temperature=0.0, api_key=settings.groq_api_key)
+        if provider == "openai":
+            if not settings.openai_api_key or "your_" in settings.openai_api_key.lower() or "..." in settings.openai_api_key:
+                raise RuntimeError("OPENAI_API_KEY is required because LLM_PROVIDER=openai")
+            from langchain_openai import ChatOpenAI
+            return ChatOpenAI(model=settings.openai_model_name, temperature=0.0, api_key=settings.openai_api_key)
+        raise RuntimeError(f"Unsupported LLM_PROVIDER '{provider}'")
 
     def query(
         self,
@@ -192,15 +133,11 @@ class RAGChain:
         formatted_context = format_retrieved_documents(retrieved_results)
 
         # 2. Invoke LLM with Output Parser
-        if self.mock_mode:
-            parsed_output = self.llm.invoke(formatted_context)
-        else:
-            # LangChain LCEL sequence: prompt -> llm -> parser
-            chain = self.prompt | self.llm | self.parser
-            parsed_output = chain.invoke({
-                "context": formatted_context,
-                "question": question,
-            })
+        chain = self.prompt | self.llm | self.parser
+        parsed_output = chain.invoke({
+            "context": formatted_context,
+            "question": question,
+        })
 
         return {
             "question": question,
@@ -219,17 +156,6 @@ class RAGChain:
             return "I couldn't find relevant information in the knowledge base to answer this question."
 
         context = format_retrieved_documents(retrieved_results)
-        if self.mock_mode:
-            # Keep offline responses grounded and cite the actual retrieved chunk IDs.
-            excerpts = []
-            for result in retrieved_results[:3]:
-                excerpt = " ".join(result.content.split())
-                if len(excerpt) > 320:
-                    excerpt = excerpt[:317].rsplit(" ", 1)[0] + "..."
-                source = result.metadata.get("source", "unknown")
-                excerpts.append(f"{excerpt} [{source}#{result.id}]")
-            return " ".join(excerpts)
-
         prompt = ChatPromptTemplate.from_messages([
             ("system", SUMMARY_SYSTEM_PROMPT),
             ("human", "Customer message: {question}\n\nRetrieved documents:\n{context}"),

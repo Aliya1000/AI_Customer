@@ -37,6 +37,8 @@ class SessionRepository:
 
         if "product_context" not in record:
             record["product_context"] = ""
+        record.setdefault("conversation_summary", "")
+        record.setdefault("summary_through_message_id", None)
 
         res = self.client.table("sessions").insert(record).execute()
         return res.data[0] if res.data else record

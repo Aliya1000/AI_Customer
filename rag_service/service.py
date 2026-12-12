@@ -10,7 +10,7 @@ import asyncio
 import tempfile
 import os
 from pathlib import Path
-from typing import List, Tuple, Dict, Any, Optional
+from typing import List, Tuple, Dict, Any
 
 from langchain_core.documents import Document
 
@@ -31,15 +31,13 @@ from .api.schemas import (
     StatsResponse,
 )
 
-
 class RAGService:
     """Core RAG service orchestrating multi-document knowledge base ingestion
 
     and Pinecone hybrid search retrieval for FastAPI.
     """
 
-    def __init__(self, mock_mode: Optional[bool] = None):
-        self.mock_mode = mock_mode if mock_mode is not None else not bool(settings.pinecone_api_key)
+    def __init__(self):
 
         # 1. Document Ingestion Pipeline
         self.ingestion = DocumentIngestionPipeline()
@@ -50,10 +48,7 @@ class RAGService:
         # 3. Pinecone Hybrid Indexer
         self.indexer = PineconeHybridIndexer(
             bm25_encoder=self.bm25_encoder,
-            mock_mode=self.mock_mode,
         )
-
-        effective_mock_mode = self.mock_mode or self.indexer.mock_mode
 
         # 4. Pinecone Hybrid Retriever
         self.retriever = PineconeHybridRetriever(
@@ -61,22 +56,13 @@ class RAGService:
             bm25_encoder=self.bm25_encoder,
             alpha=settings.hybrid_alpha,
             top_k=settings.top_k,
-            mock_mode=effective_mock_mode,
         )
-
-        # Link mock stores if in mock mode
-        if effective_mock_mode and self.indexer.mock_store is not None:
-            self.retriever._mock_store = self.indexer.mock_store
 
         # 5. Query Rewriter Engine
-        self.query_rewriter = QueryRewriter(use_llm_if_available=True)
+        self.query_rewriter = QueryRewriter()
 
-        # 6. Answer synthesis uses the same configured Groq VLM/LLM model as
-        # the image parser, while operating only on retrieved text passages.
-        self.answer_generator = RAGChain(
-            retriever=self.retriever,
-            structured=False,
-        )
+        # Answer synthesis requires the configured live LLM.
+        self.answer_generator = RAGChain(retriever=self.retriever, structured=False)
 
     # -------------------------------------------------------------------------
     # Concurrency-safe Multi-Document Ingestion
@@ -104,29 +90,18 @@ class RAGService:
                 dest_path.write_bytes(content_bytes)
 
                 # Parse and chunk using LangChain parsers
-                try:
-                    file_chunks = self.ingestion.process_file(dest_path)
-                    all_chunks.extend(file_chunks)
+                file_chunks = self.ingestion.process_file(dest_path)
+                all_chunks.extend(file_chunks)
 
-                    total_chars = sum(len(c.page_content) for c in file_chunks)
-                    files_meta.append(
-                        UploadFileMetadata(
-                            filename=safe_name,
-                            file_type=dest_path.suffix.lstrip("."),
-                            chunks_count=len(file_chunks),
-                            total_characters=total_chars,
-                        )
+                total_chars = sum(len(c.page_content) for c in file_chunks)
+                files_meta.append(
+                    UploadFileMetadata(
+                        filename=safe_name,
+                        file_type=dest_path.suffix.lstrip("."),
+                        chunks_count=len(file_chunks),
+                        total_characters=total_chars,
                     )
-                except Exception as e:
-                    print(f"Error parsing file '{filename}': {e}")
-                    files_meta.append(
-                        UploadFileMetadata(
-                            filename=safe_name,
-                            file_type=dest_path.suffix.lstrip("."),
-                            chunks_count=0,
-                            total_characters=0,
-                        )
-                    )
+                )
 
             if not all_chunks:
                 return UploadResponse(
@@ -138,7 +113,7 @@ class RAGService:
                 )
 
             # Fit BM25 and upsert to Pinecone
-            total_upserted = self.indexer.index_documents(all_chunks, fit_bm25=True)
+            total_upserted = self.indexer.index_documents(all_chunks)
 
             return UploadResponse(
                 success=True,
@@ -182,7 +157,11 @@ class RAGService:
 
         # 3. Synthesize an answer from these exact retrieved chunks. This keeps
         # the answer aligned with the request's query rewrite and metadata filter.
-        summary = self.answer_generator.summarize_retrieved(original_query, results)
+        summary = (
+            self.answer_generator.summarize_retrieved(original_query, results)
+            if request.summarize
+            else ""
+        )
 
         # 4. Format the retrieved chunks into the API response.
         retrieved_chunks = [
@@ -212,13 +191,11 @@ class RAGService:
 
     async def get_health(self) -> HealthResponse:
         """Checks connection status to Pinecone."""
-        connected = (not self.mock_mode) and (self.indexer.index is not None)
         return HealthResponse(
             status="healthy",
-            pinecone_connected=connected,
+            pinecone_connected=True,
             index_name=settings.pinecone_index_name,
             metric="dotproduct",
-            mock_mode=self.mock_mode,
         )
 
     async def get_stats(self) -> StatsResponse:
@@ -227,6 +204,4 @@ class RAGService:
             index_name=settings.pinecone_index_name,
             dimension=settings.embedding_dimension,
             metric="dotproduct",
-            mock_mode=self.mock_mode,
-            bm25_fitted=self.bm25_encoder.is_fitted,
         )

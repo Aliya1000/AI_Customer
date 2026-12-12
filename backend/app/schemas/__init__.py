@@ -27,11 +27,11 @@ from .report import (
     CoachingReportResponse,
 )
 from .agent_outputs import (
-    Article,
-    FAQ,
-    QueryAnalysisOutput,
-    KnowledgeRetrievalOutput,
-    AgentOutputs,
+    CustomerSimulationOutput,
+    TurnAnalysis,
+    Recommendation,
+    KnowledgeRecommendationOutput,
+    TurnOutput,
 )
 
 __all__ = [
@@ -53,9 +53,9 @@ __all__ = [
     "ProductResponse",
     "CoachingReportCreate",
     "CoachingReportResponse",
-    "Article",
-    "FAQ",
-    "QueryAnalysisOutput",
-    "KnowledgeRetrievalOutput",
-    "AgentOutputs",
+    "CustomerSimulationOutput",
+    "TurnAnalysis",
+    "Recommendation",
+    "KnowledgeRecommendationOutput",
+    "TurnOutput",
 ]

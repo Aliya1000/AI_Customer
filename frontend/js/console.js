@@ -7,8 +7,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   const msgInput = document.getElementById('employeeMessageInput');
   const loadingBanner = document.getElementById('agentLoadingIndicator');
   const sendBtn = document.getElementById('sendMsgBtn');
+  const endSessionBtn = document.getElementById('endSessionBtn');
+  const sessionStatusBadge = document.getElementById('sessionStatusBadge');
+  const sessionEndedNotice = document.getElementById('sessionEndedNotice');
 
   let activeSessionId = new URLSearchParams(window.location.search).get('session_id');
+  let activeSessionStatus = 'none';
+
+  function setSessionStatus(status) {
+    activeSessionStatus = status || 'active';
+    const ended = activeSessionStatus !== 'active' && activeSessionStatus !== 'none';
+    sessionStatusBadge.className = `badge ${activeSessionStatus === 'active' ? 'badge-warning' : ended ? 'badge-success' : 'badge-neutral'}`;
+    sessionStatusBadge.textContent = activeSessionStatus === 'completed'
+      ? 'Session Ended'
+      : activeSessionStatus === 'none'
+        ? 'No session'
+        : `Session ${activeSessionStatus}`;
+    endSessionBtn.disabled = !activeSessionId || activeSessionStatus !== 'active';
+    endSessionBtn.textContent = ended ? 'Session Ended' : 'End Session';
+    msgInput.disabled = ended;
+    document.getElementById('senderRoleSelect').disabled = ended;
+    sendBtn.disabled = ended;
+    sessionEndedNotice.classList.toggle('hidden', !ended);
+  }
 
   function renderMessages(messages) {
     document.getElementById('msgCountBadge').textContent = `${messages.length} msgs`;
@@ -31,59 +52,70 @@ document.addEventListener('DOMContentLoaded', async () => {
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-  function renderAgentOutputs(outputs) {
-    if (!outputs) return;
-    const query_analysis = outputs.query_analysis || {};
-    const knowledge_retrieval = outputs.knowledge_retrieval || {};
+  function renderTurnOutput(output) {
+    if (!output) {
+      ['analysisTurn', 'qaIntent', 'qaSentiment', 'frustrationLevel', 'satisfactionTrend', 'analysisConfidence', 'qaSummary', 'queryUsed', 'krSummary']
+        .forEach((id) => { document.getElementById(id).textContent = '—'; });
+      document.getElementById('noRelevantResult').textContent = '';
+      document.getElementById('turnStateBadge').textContent = 'Waiting for customer turn';
+      document.getElementById('rightArticlesList').innerHTML = '<p class="helper-text">No recommendations for this turn.</p>';
+      return;
+    }
+    const analysis = output.turn_analysis || {};
+    const knowledge = output.knowledge_recommendation || {};
+    const simulation = output.customer_simulation || {};
 
-    // Query Analysis
-    document.getElementById('qaIntent').textContent = query_analysis.intent || '—';
-    document.getElementById('qaSentiment').textContent = query_analysis.sentiment || '—';
-    document.getElementById('qaSummary').textContent = query_analysis.summary || '—';
+    document.getElementById('analysisTurn').textContent = output.turn_number || '—';
+    document.getElementById('qaIntent').textContent = analysis.intent || '—';
+    document.getElementById('qaSentiment').textContent = analysis.emotion || '—';
+    document.getElementById('frustrationLevel').textContent = Number.isInteger(analysis.frustration_level)
+      ? `${analysis.frustration_level}/10` : '—';
+    document.getElementById('satisfactionTrend').textContent = analysis.satisfaction_trend || '—';
+    document.getElementById('analysisConfidence').textContent = Number.isFinite(analysis.confidence)
+      ? `${Math.round(analysis.confidence * 100)}%` : '—';
+    document.getElementById('qaSummary').textContent = analysis.reasoning || '—';
+    document.getElementById('queryUsed').textContent = knowledge.query_used || '—';
+    document.getElementById('krSummary').textContent = knowledge.summary || '—';
+    document.getElementById('noRelevantResult').textContent = knowledge.no_relevant_result
+      ? 'No relevant knowledge document was found for this turn.' : '';
+    document.getElementById('turnStateBadge').textContent = simulation.conversation_state
+      ? `Customer: ${simulation.current_emotion} · ${simulation.conversation_state}`
+      : 'Customer turn analyzed';
 
-    // Knowledge Retrieval
-    document.getElementById('krSummary').textContent = knowledge_retrieval.summary || '—';
-
-    const articles = knowledge_retrieval.articles || [];
-    document.getElementById('rightArticlesList').innerHTML = articles.map((a) => `
+    const recommendations = knowledge.recommendations || [];
+    document.getElementById('rightArticlesList').innerHTML = recommendations.map((a) => `
       <div class="kb-item">
         <div class="kb-item-header">
           <span class="kb-item-title">${escapeHTML(a.title || '')}</span>
           <span class="badge badge-info">${Math.round((a.relevance_score || 0) * 100)}%</span>
         </div>
         <p class="kb-snippet">${escapeHTML(a.snippet || '')}</p>
-        <small class="helper-text">Source: ${escapeHTML(a.source || '')}</small>
+        <small class="helper-text">${escapeHTML(a.type || 'reference')} · ${escapeHTML(a.section || 'General')} · ${escapeHTML(a.source || '')}</small>
+        <small class="helper-text">${escapeHTML(a.reason || '')}</small>
+        <small class="helper-text">Citation: [${escapeHTML(a.source || '')}#${escapeHTML(a.chunk_id || '')}]</small>
       </div>
-    `).join('') || '<p class="helper-text">No KB articles retrieved.</p>';
-
-    const steps = knowledge_retrieval.troubleshooting_steps || [];
-    document.getElementById('rightTroubleshootingList').innerHTML = steps.map((s) => `<li>${escapeHTML(s)}</li>`).join('');
-
-    const faqs = knowledge_retrieval.faqs || [];
-    document.getElementById('rightFaqList').innerHTML = faqs.map((f) => `
-      <div class="kb-item">
-        <strong style="font-size:0.8rem;">Q: ${escapeHTML(f.question || '')}</strong>
-        <p class="kb-snippet">A: ${escapeHTML(f.answer || '')}</p>
-      </div>
-    `).join('');
+    `).join('') || '<p class="helper-text">No recommendations for this turn.</p>';
   }
 
   async function loadSession(sessionId) {
     if (!sessionId) return;
     activeSessionId = sessionId;
     try {
-      const [session, messages] = await Promise.all([
+      const [session, messages, turnResponse] = await Promise.all([
         window.ApiService.getSessionById(sessionId),
-        window.ApiService.getMessages(sessionId)
+        window.ApiService.getMessages(sessionId),
+        window.ApiService.getTurnOutputs(sessionId)
       ]);
       document.getElementById('bannerSessionId').textContent = session.session_id;
       document.getElementById('bannerMode').textContent = session.interaction_mode;
       document.getElementById('bannerProduct').textContent = session.product_name;
       document.getElementById('bannerPersona').textContent = session.persona;
+      setSessionStatus(session.status);
       document.getElementById('viewReportLink').href = `coaching-report?session_id=${encodeURIComponent(session.session_id)}`;
 
       renderMessages(messages);
-      renderAgentOutputs(session.agent_outputs);
+      const outputs = turnResponse.outputs || [];
+      renderTurnOutput(outputs[outputs.length - 1] || session.initial_turn);
     } catch (err) {
       showToast(`Failed to load session: ${err.message}`, 'error');
     }
@@ -111,6 +143,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           persona: 'Angry'
         });
         activeSessionId = newSession.session_id;
+        setSessionStatus(newSession.status || 'active');
+        renderTurnOutput(newSession.initial_turn);
         sessionSelector.innerHTML = `<option value="${newSession.session_id}">${newSession.session_id} — ${newSession.product_name}</option>`;
         sessionSelector.value = activeSessionId;
         document.getElementById('bannerSessionId').textContent = newSession.session_id;
@@ -130,12 +164,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       msgInput.value = '';
       const updatedMessages = await window.ApiService.getMessages(activeSessionId);
       renderMessages(updatedMessages);
-      renderAgentOutputs(result.agent_outputs);
+      renderTurnOutput(result.turn_output);
     } catch (err) {
       showToast(`Message failed: ${err.message}`, 'error');
       console.error('Send message error:', err);
     } finally {
-      sendBtn.disabled = false;
+      sendBtn.disabled = activeSessionStatus !== 'active' && activeSessionStatus !== 'none';
       loadingBanner.classList.add('hidden');
     }
   }
@@ -165,6 +199,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
+  endSessionBtn.addEventListener('click', async () => {
+    if (!activeSessionId || activeSessionStatus !== 'active') return;
+    if (!window.confirm('End this support session? New messages and agent runs will be disabled.')) return;
+
+    endSessionBtn.disabled = true;
+    try {
+      const session = await window.ApiService.endSession(activeSessionId);
+      setSessionStatus(session.status);
+      const selectedOption = sessionSelector.selectedOptions[0];
+      if (selectedOption) selectedOption.textContent = `${session.session_id} — ${session.product_name} (completed)`;
+      showToast('Session ended. The conversation is now read-only.', 'success');
+    } catch (err) {
+      endSessionBtn.disabled = false;
+      showToast(`Could not end session: ${err.message}`, 'error');
+    }
+  });
+
   try {
     const sessions = await window.ApiService.getSessions();
     if (!sessions || !sessions.length) {
@@ -180,12 +231,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     sessionSelector.innerHTML = sessions.map((s) =>
-      `<option value="${escapeHTML(s.session_id)}">${escapeHTML(s.session_id)} — ${escapeHTML(s.product_name)}</option>`
+      `<option value="${escapeHTML(s.session_id)}">${escapeHTML(s.session_id)} — ${escapeHTML(s.product_name)} (${escapeHTML(s.status)})</option>`
     ).join('');
 
     if (!activeSessionId || !sessions.some((s) => s.session_id === activeSessionId)) {
       activeSessionId = sessions[0].session_id;
     }
+    const activeSession = sessions.find((s) => s.session_id === activeSessionId);
+    setSessionStatus(activeSession?.status || 'active');
     sessionSelector.value = activeSessionId;
     await loadSession(activeSessionId);
   } catch (err) {

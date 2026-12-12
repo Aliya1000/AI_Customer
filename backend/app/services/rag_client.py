@@ -47,6 +47,25 @@ class RAGServiceClient:
         Calls RAG microservice: POST /api/v1/documents/retrieve
         Transmits backend-generated session_id for verification.
         """
+        response = await self.retrieve_recommendation_context(
+            query=query,
+            session_id=session_id,
+            top_k=top_k,
+            alpha=alpha,
+            rewrite_query=True,
+        )
+        return response.get("chunks", [])
+
+    async def retrieve_recommendation_context(
+        self,
+        query: str,
+        session_id: str,
+        top_k: int = 5,
+        alpha: float = 0.5,
+        rewrite_query: bool = False,
+        summarize: bool = False,
+    ) -> Dict[str, Any]:
+        """Returns the rewritten query, grounded summary, and exact retrieved chunks."""
         url = f"{self.base_url}/api/v1/documents/retrieve"
         headers = self._headers(session_id)
         payload = {
@@ -54,7 +73,8 @@ class RAGServiceClient:
             "session_id": session_id,
             "top_k": top_k,
             "alpha": alpha,
-            "rewrite_query": True,
+            "rewrite_query": rewrite_query,
+            "summarize": summarize,
         }
 
         try:
@@ -62,21 +82,22 @@ class RAGServiceClient:
                 res = await client.post(url, json=payload, headers=headers)
                 if res.status_code == 200:
                     data = res.json()
-                    chunks = data.get("chunks", [])
                     logger.info(
-                        f"Retrieved {len(chunks)} chunks from RAG service for session '{session_id}'"
+                        "Retrieved %s chunks from RAG service for session '%s'",
+                        len(data.get("chunks", [])),
+                        session_id,
                     )
-                    return chunks
+                    return data
                 else:
                     logger.warning(
                         f"RAG service returned status {res.status_code} for session '{session_id}': {res.text}"
                     )
-                    return []
+                    res.raise_for_status()
         except Exception as e:
-            logger.warning(
-                f"RAG service call to '{url}' failed for session '{session_id}' ({e}); proceeding with local context."
-            )
-            return []
+            logger.exception("RAG service call failed for session '%s'", session_id)
+            raise RuntimeError(f"RAG service is unavailable for session '{session_id}'") from e
+
+        raise RuntimeError(f"RAG service returned no result for session '{session_id}'")
 
     async def ingest_uploaded_files(
         self,
@@ -102,11 +123,10 @@ class RAGServiceClient:
                 res = await client.post(url, files=multipart_files, headers=headers)
                 if res.status_code in (200, 201):
                     return res.json()
-                logger.warning(f"RAG document upload failed: {res.status_code} - {res.text}")
-                return {"success": False, "message": res.text, "documents_processed": 0}
+                res.raise_for_status()
+                raise RuntimeError(f"RAG document upload returned HTTP {res.status_code}")
         except Exception as e:
-            logger.warning(f"RAG microservice upload error ({e})")
-            return {"success": False, "message": str(e), "documents_processed": 0}
+            raise RuntimeError("RAG document ingestion failed") from e
 
     async def diagnose_image(
         self,
@@ -130,15 +150,10 @@ class RAGServiceClient:
                     return res.json()
                 logger.warning(f"RAG image diagnosis returned {res.status_code}: {res.text}")
         except Exception as e:
-            logger.warning(f"RAG microservice diagnosis error ({e})")
+            logger.exception("RAG microservice image analysis failed")
+            raise RuntimeError("Image analysis service is unavailable") from e
 
-        return {
-            "session_id": session_id,
-            "filename": filename,
-            "notes": notes,
-            "extracted_text": f"Visual defect analysis note for {filename}: {notes or 'No critical defect observed.'}",
-            "status": "diagnosed_fallback"
-        }
+        raise RuntimeError(f"RAG image analysis failed with status {res.status_code}")
 
     async def get_health(self) -> Dict[str, Any]:
         """
@@ -150,6 +165,6 @@ class RAGServiceClient:
                 res = await client.get(url)
                 if res.status_code == 200:
                     return res.json()
-        except Exception:
-            pass
-        return {"status": "unreachable", "url": self.base_url}
+        except Exception as e:
+            raise RuntimeError(f"RAG service is unavailable at {self.base_url}") from e
+        raise RuntimeError(f"RAG health check returned HTTP {res.status_code}")

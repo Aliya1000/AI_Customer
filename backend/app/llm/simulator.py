@@ -1,6 +1,7 @@
 from typing import Any, List, Optional
 
-from backend.app.llm.fallback_service import FallbackLLMService
+from backend.app.llm.llm_service import LiveLLMService
+from backend.app.schemas.agent_outputs import CustomerSimulationOutput
 
 
 class CustomerSimulator:
@@ -11,8 +12,8 @@ class CustomerSimulator:
     calm_to_frustrated), customer scenario, and conversation history.
     """
 
-    def __init__(self, llm_service: Optional[FallbackLLMService] = None):
-        self.llm_service = llm_service or FallbackLLMService()
+    def __init__(self, llm_service: Optional[LiveLLMService] = None):
+        self.llm_service = llm_service or LiveLLMService()
 
     def generate_reply(
         self,
@@ -21,6 +22,20 @@ class CustomerSimulator:
     ) -> str:
         """
         Generates simulated customer reply adhering to persona and emotional progression.
-        Invokes LLM with automatic multi-provider fallback to deterministic mock generator.
+        Invokes the configured live LLM provider chain.
         """
         return self.llm_service.generate_customer_reply(session, messages)
+
+    def generate_turn(
+        self,
+        session: Any,
+        messages: Optional[List[Any]] = None,
+        conversation_summary: str = "",
+        turn_number: Optional[int] = None,
+    ) -> CustomerSimulationOutput:
+        return self.llm_service.generate_customer_turn(
+            session=session,
+            messages=messages,
+            conversation_summary=conversation_summary,
+            turn_number=turn_number,
+        )

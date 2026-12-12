@@ -1,6 +1,6 @@
 from typing import Any, List, Optional
 
-from backend.app.llm.fallback_service import FallbackLLMService
+from backend.app.llm.llm_service import LiveLLMService
 from backend.app.schemas.report import CoachingReportResponse
 
 
@@ -13,8 +13,8 @@ class CoachingService:
     and recommended replies.
     """
 
-    def __init__(self, llm_service: Optional[FallbackLLMService] = None):
-        self.llm_service = llm_service or FallbackLLMService()
+    def __init__(self, llm_service: Optional[LiveLLMService] = None):
+        self.llm_service = llm_service or LiveLLMService()
 
     def generate_report(
         self,
@@ -23,6 +23,6 @@ class CoachingService:
     ) -> CoachingReportResponse:
         """
         Generates full CoachingReportResponse analyzing the conversation transcript.
-        Invokes LLM with automatic multi-provider fallback to deterministic mock generator.
+        Invokes the configured live LLM provider chain.
         """
         return self.llm_service.generate_coaching_report(session, messages)

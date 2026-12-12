@@ -1,32 +1,74 @@
-from typing import List
+from typing import Literal, Optional
+
 from pydantic import BaseModel, Field
 
 
-class Article(BaseModel):
+CustomerEmotion = Literal["calm", "confused", "worried", "frustrated", "angry", "satisfied"]
+ConversationState = Literal["continuing", "resolved", "escalated", "abandoned"]
+SatisfactionTrend = Literal["improving", "stable", "declining"]
+CustomerIntent = Literal[
+    "billing_issue",
+    "refund_request",
+    "refund_status",
+    "delivery_delay",
+    "technical_problem",
+    "account_access",
+    "cancellation",
+    "complaint",
+    "general_inquiry",
+    "other",
+]
+
+
+class CustomerSimulationOutput(BaseModel):
+    customer_message: str = Field(min_length=1)
+    turn_number: int = Field(ge=1)
+    current_emotion: CustomerEmotion
+    conversation_state: ConversationState
+
+
+class TurnAnalysis(BaseModel):
+    intent: CustomerIntent
+    emotion: CustomerEmotion
+    frustration_level: int = Field(ge=0, le=10)
+    satisfaction_trend: SatisfactionTrend
+    confidence: float = Field(ge=0.0, le=1.0)
+    reasoning: str = Field(min_length=1)
+
+
+class RecommendationSelection(BaseModel):
+    chunk_id: str
+    type: str
+    reason: str = Field(min_length=1)
+
+
+class KnowledgeSelection(BaseModel):
+    summary: str = ""
+    no_relevant_result: bool
+    recommendations: list[RecommendationSelection] = Field(default_factory=list)
+
+
+class Recommendation(BaseModel):
+    chunk_id: str
     title: str
     source: str
-    relevance_score: float = Field(default=0.0, ge=0.0, le=1.0)
+    section: str = ""
     snippet: str
+    relevance_score: float = Field(ge=0.0, le=1.0)
+    type: str
+    reason: str
 
 
-class FAQ(BaseModel):
-    question: str
-    answer: str
+class KnowledgeRecommendationOutput(BaseModel):
+    query_used: str
+    recommendations: list[Recommendation] = Field(default_factory=list)
+    no_relevant_result: bool
+    summary: str = ""
 
 
-class QueryAnalysisOutput(BaseModel):
-    summary: str
-    intent: str
-    sentiment: str
-
-
-class KnowledgeRetrievalOutput(BaseModel):
-    summary: str
-    articles: List[Article] = Field(default_factory=list)
-    faqs: List[FAQ] = Field(default_factory=list)
-    troubleshooting_steps: List[str] = Field(default_factory=list)
-
-
-class AgentOutputs(BaseModel):
-    query_analysis: QueryAnalysisOutput
-    knowledge_retrieval: KnowledgeRetrievalOutput
+class TurnOutput(BaseModel):
+    message_id: str
+    turn_number: int = Field(ge=1)
+    customer_simulation: Optional[CustomerSimulationOutput] = None
+    turn_analysis: TurnAnalysis
+    knowledge_recommendation: KnowledgeRecommendationOutput

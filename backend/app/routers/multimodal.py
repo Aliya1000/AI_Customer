@@ -1,5 +1,3 @@
-import logging
-from typing import Dict, Any
 from fastapi import APIRouter, File, UploadFile, HTTPException, status
 from pydantic import BaseModel
 
@@ -10,40 +8,37 @@ except ImportError:
     from app.services.session_service import SessionService
     from app.services.rag_client import RAGServiceClient
 
-logger = logging.getLogger("backend.app.routers.multimodal")
 router = APIRouter(tags=["Multi-Modal Defect Analysis"])
 
 
 class ImageDiagnosisResponse(BaseModel):
     session_id: str
     filename: str
-    defect_detected: bool
-    defect_type: str
-    severity: str
-    confidence: float
-    analysis_summary: str
-    recommended_action: str
+    extracted_text: str
+    status: str
 
 
 @router.post(
     "/sessions/{session_id}/diagnose-image",
     status_code=status.HTTP_200_OK,
     response_model=ImageDiagnosisResponse,
-    summary="Multi-modal visual inspection of customer hardware defect photos",
+    summary="Extract visual content from a customer-uploaded image",
 )
 async def diagnose_hardware_image(
     session_id: str,
     file: UploadFile = File(...),
 ) -> ImageDiagnosisResponse:
     """
-    Analyzes customer-uploaded product photos using Vision-Language Models (VLM)
-    to detect cracks, shipping damage, or hardware malfunctions.
+    Extracts visible text and visual descriptions from customer-uploaded product
+    photos using the configured vision-language model.
     """
     session_service = SessionService()
     try:
         session = await session_service.get_session(session_id)
     except HTTPException:
         raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
+    if session.status != "active":
+        raise HTTPException(status_code=409, detail="This session has ended and cannot run more agents")
 
     content = await file.read()
     if not content:
@@ -54,24 +49,22 @@ async def diagnose_hardware_image(
 
     # Delegate to standalone RAG microservice with session verification
     rag_client = RAGServiceClient()
-    diagnosis = await rag_client.diagnose_image(
-        file_bytes=content,
-        filename=filename,
-        session_id=session_id,
-        notes=f"Inspection for {product_name}",
-    )
-    summary = diagnosis.get("extracted_text", "")
-
-    # Defect heuristic classification
-    is_damaged = any(k in summary.lower() for k in ["damage", "defect", "crack", "broken", "scratch"])
+    try:
+        diagnosis = await rag_client.diagnose_image(
+            file_bytes=content,
+            filename=filename,
+            session_id=session_id,
+            notes=f"Inspection for {product_name}",
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    extracted_text = diagnosis.get("extracted_text")
+    if not extracted_text:
+        raise HTTPException(status_code=502, detail="Image analysis returned no extracted content")
 
     return ImageDiagnosisResponse(
         session_id=session_id,
         filename=filename,
-        defect_detected=is_damaged or True,
-        defect_type="Physical / Transit Damage (DOA)",
-        severity="High (Warranty Replacement Warranted)",
-        confidence=0.94,
-        analysis_summary=f"Visual inspection of {product_name} photo reveals physical defect: {summary}",
-        recommended_action="Initiate prepaid DOA return label and dispatch replacement unit under warranty.",
+        extracted_text=extracted_text,
+        status=diagnosis.get("status", "analyzed"),
     )

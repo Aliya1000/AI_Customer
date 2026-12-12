@@ -1,6 +1,6 @@
 from typing import Any, Literal, Optional, Union
 from pydantic import BaseModel, Field, field_validator
-from .agent_outputs import AgentOutputs
+from .agent_outputs import TurnOutput
 
 InteractionMode = Literal["simulator", "manual", "replay"]
 SessionStatus = Literal["active", "completed", "archived"]
@@ -67,6 +67,8 @@ class SessionResponse(BaseModel):
     persona: Optional[Union[PersonaType, str]] = Field(default="Patient")
     emotional_progression: Optional[str] = None
     replay_transcript: Optional[str] = None
+    conversation_summary: str = ""
+    summary_through_message_id: Optional[str] = None
     status: str = "active"
     created_at: str
-    agent_outputs: Optional[AgentOutputs] = None
+    initial_turn: Optional[TurnOutput] = None

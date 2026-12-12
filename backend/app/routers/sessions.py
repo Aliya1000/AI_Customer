@@ -27,11 +27,11 @@ def get_session_service() -> SessionService:
     response_model=SessionResponse,
     include_in_schema=False,
 )
-def create_session(
+async def create_session(
     payload: SessionCreate,
     service: SessionService = Depends(get_session_service),
 ) -> SessionResponse:
-    return service.create_session(payload)
+    return await service.create_session(payload)
 
 
 @router.get(
@@ -86,6 +86,19 @@ def update_session(
     return service.update_session(session_id, payload)
 
 
+@router.post(
+    "/sessions/{session_id}/end",
+    status_code=status.HTTP_200_OK,
+    response_model=SessionResponse,
+    summary="End an active support session",
+)
+def end_session(
+    session_id: str,
+    service: SessionService = Depends(get_session_service),
+) -> SessionResponse:
+    return service.end_session(session_id)
+
+
 @router.get(
     "/sessions/{session_id}/verify",
     status_code=status.HTTP_200_OK,
@@ -102,7 +115,7 @@ def verify_session(
             detail=f"Session '{session_id}' not found or invalid",
         )
     return {
-        "valid": True,
+        "valid": session.get("status", "active") == "active",
         "session_id": session_id,
         "status": session.get("status", "active"),
         "interaction_mode": session.get("interaction_mode"),

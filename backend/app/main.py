@@ -41,6 +41,21 @@ logger = logging.getLogger("backend.app.main")
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Lifespan context manager for startup and shutdown actions."""
+    try:
+        from backend.app.llm.llm_service import LiveLLMService
+        from backend.app.supabase_client.client import get_supabase_client
+        from backend.app.services.rag_client import RAGServiceClient
+    except ImportError:
+        from app.llm.llm_service import LiveLLMService
+        from app.supabase_client.client import get_supabase_client
+        from app.services.rag_client import RAGServiceClient
+
+    LiveLLMService()
+    db_client = get_supabase_client()
+    db_client.table("sessions").select("session_id").limit(1).execute()
+    rag_health = await RAGServiceClient().get_health()
+    if rag_health.get("status") != "healthy" or not rag_health.get("pinecone_connected"):
+        raise RuntimeError("RAG service is not connected to the live Pinecone index")
     logger.info(f"Starting {settings.app_name} in {settings.environment} mode")
     yield
     logger.info(f"Shutting down {settings.app_name}")
@@ -107,14 +122,14 @@ def create_app() -> FastAPI:
     @app.get(f"{api_prefix}/health", tags=["Health"])
     def health():
         try:
-            from backend.app.supabase_client.client import MockSupabaseClient, get_supabase_client
+            from backend.app.supabase_client.client import get_supabase_client
         except ImportError:
-            from app.supabase_client.client import MockSupabaseClient, get_supabase_client
+            from app.supabase_client.client import get_supabase_client
         db_client = get_supabase_client()
-        db_mode = "mock" if isinstance(db_client, MockSupabaseClient) else "supabase"
+        db_client.table("sessions").select("session_id").limit(1).execute()
         return {
             "status": "healthy",
-            "database": db_mode,
+            "database": "supabase",
             "environment": settings.environment,
         }
 

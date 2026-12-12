@@ -9,7 +9,7 @@ try:
         SessionRepository,
         MessageRepository,
     )
-    from backend.app.llm.fallback_service import FallbackLLMService
+    from backend.app.llm.llm_service import LiveLLMService
 except ImportError:
     from app.schemas.report import CoachingReportResponse
     from app.supabase_client import (
@@ -17,7 +17,7 @@ except ImportError:
         SessionRepository,
         MessageRepository,
     )
-    from app.llm.fallback_service import FallbackLLMService
+    from app.llm.llm_service import LiveLLMService
 
 logger = logging.getLogger("backend.app.services.report_service")
 
@@ -28,12 +28,12 @@ class ReportService:
         report_repo: Optional[ReportRepository] = None,
         session_repo: Optional[SessionRepository] = None,
         message_repo: Optional[MessageRepository] = None,
-        llm_service: Optional[FallbackLLMService] = None,
+        llm_service: Optional[LiveLLMService] = None,
     ):
         self.report_repo = report_repo or ReportRepository()
         self.session_repo = session_repo or SessionRepository()
         self.message_repo = message_repo or MessageRepository()
-        self.llm_service = llm_service or FallbackLLMService()
+        self.llm_service = llm_service or LiveLLMService()
 
     def get_coaching_report(self, session_id: str) -> CoachingReportResponse:
         session = self.session_repo.get_session(session_id)
@@ -47,7 +47,10 @@ class ReportService:
 
         # 2. Lazily generate coaching report
         messages = self.message_repo.get_messages_for_session(session_id)
-        generated = self.llm_service.generate_coaching_report(session, messages)
+        try:
+            generated = self.llm_service.generate_coaching_report(session, messages)
+        except RuntimeError as e:
+            raise HTTPException(status_code=503, detail=str(e)) from e
 
         report_dict = generated.model_dump()
         report_dict["session_id"] = session_id

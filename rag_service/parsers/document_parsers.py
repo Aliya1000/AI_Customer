@@ -85,13 +85,8 @@ class DocumentIngestionPipeline:
         elif suffix == ".json":
             docs = self._load_json(path)
 
-        # 6. Fallback Text Loader
         else:
-            try:
-                loader = TextLoader(str(path), encoding="utf-8")
-                docs = loader.load()
-            except Exception as e:
-                raise ValueError(f"Unsupported or unparseable file type: {suffix}. Error: {e}")
+            raise ValueError(f"Unsupported file type: {suffix}")
 
         # Enrich raw loaded docs with normalized metadata
         for i, doc in enumerate(docs):

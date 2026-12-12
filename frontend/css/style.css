@@ -167,7 +167,6 @@ a {
   margin-right: 6px;
 }
 
-.status-dot.mock { background: var(--warning); }
 .status-dot.live { background: var(--success); }
 
 .btn-mode-toggle {

@@ -34,9 +34,16 @@ class VLMImageParser:
         model: Optional[str] = None,
         max_tokens: Optional[int] = None,
     ):
-        self.api_key = api_key or settings.groq_api_key or settings.nvidia_api_key
-        self.model = model or settings.groq_vlm_model or "qwen/qwen3.8-27b"
+        self.provider = settings.llm_provider
+        self.api_key = api_key or (
+            settings.groq_api_key if self.provider == "groq" else settings.openai_api_key
+        )
+        self.model = model or (
+            settings.groq_vlm_model if self.provider == "groq" else settings.openai_model_name
+        )
         self.max_tokens = max_tokens or settings.vlm_max_tokens or 1024
+        if not self.api_key or "your_" in self.api_key.lower() or "..." in self.api_key:
+            raise RuntimeError(f"A live {self.provider} API key is required for image parsing")
 
     def parse_image_file(self, file_path: Union[str, Path]) -> List[Document]:
         """Loads an image from disk and processes it with the VLM."""
@@ -58,25 +65,7 @@ class VLMImageParser:
         b64_encoded = base64.b64encode(image_bytes).decode("utf-8")
         data_uri = f"data:{mime_type};base64,{b64_encoded}"
 
-        # If no genuine API key is configured or in mock/test placeholder, return fallback
-        if not self.api_key or self.api_key.startswith("your_"):
-            fallback_text = (
-                f"[Image: {filename}]\n"
-                f"Image format: {mime_type}. Size: {len(image_bytes)} bytes.\n"
-                f"Visual content extracted via VLM mock processor."
-            )
-            return [
-                Document(
-                    page_content=fallback_text,
-                    metadata={
-                        "source": filename,
-                        "file_type": ext,
-                        "mime_type": mime_type,
-                        "parser": "vlm_mock",
-                    },
-                )
-            ]
-
+        # Image content must be processed by the configured vision model.
         extracted_text = self._call_vlm(data_uri, filename)
 
         return [
@@ -93,14 +82,15 @@ class VLMImageParser:
         ]
 
     def _call_vlm(self, data_uri: str, filename: str) -> str:
-        """Invokes Groq VLM using langchain-groq ChatGroq."""
+        """Invokes the configured live vision model."""
         try:
-            llm = ChatGroq(
-                model=self.model,
-                api_key=self.api_key,
-                temperature=0.1,
-                max_tokens=self.max_tokens,
-            )
+            if self.provider == "groq":
+                llm = ChatGroq(model=self.model, api_key=self.api_key, temperature=0.1, max_tokens=self.max_tokens)
+            elif self.provider == "openai":
+                from langchain_openai import ChatOpenAI
+                llm = ChatOpenAI(model=self.model, api_key=self.api_key, temperature=0.1, max_tokens=self.max_tokens)
+            else:
+                raise RuntimeError(f"Unsupported vision model provider '{self.provider}'")
 
             msg = HumanMessage(
                 content=[
@@ -111,9 +101,9 @@ class VLMImageParser:
 
             response = llm.invoke([msg])
             content = str(response.content).strip()
-            return content or f"[Image {filename}: Visual content processed]"
+            if not content:
+                raise RuntimeError(f"The vision model returned no content for '{filename}'")
+            return content
 
         except Exception as e:
-            # Fallback for offline testing or unexpected network error
-            print(f"Warning: VLM error analyzing image '{filename}' via langchain-groq ({e}). Falling back to visual description.")
-            return f"[Image: {filename}]\nVisual description could not be fetched ({e})."
+            raise RuntimeError(f"Vision model analysis failed for '{filename}'") from e

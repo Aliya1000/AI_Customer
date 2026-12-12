@@ -3,7 +3,7 @@
  * ------------------------------------------------------------
  * - Direct REST API integration with FastAPI backend.
  * - All database, storage, RAG & AI operations go through backend endpoints.
- * - No client-side mock data.
+ * - All application data comes from the live backend.
  */
 (function (window) {
   'use strict';
@@ -50,12 +50,6 @@
         localStorage.setItem('api_base_url', clean);
       }
     },
-    get USE_MOCK() {
-      return false;
-    },
-    set USE_MOCK(_) {
-      // Mock mode deprecated
-    }
   };
 
   async function httpRequest(endpoint, options = {}) {
@@ -98,6 +92,10 @@
       return httpRequest(`/api/sessions/${encodeURIComponent(id)}`);
     },
 
+    async endSession(id) {
+      return httpRequest(`/api/sessions/${encodeURIComponent(id)}/end`, { method: 'POST' });
+    },
+
     // 4. POST /api/sessions/{id}/messages
     async sendMessage(id, payload) {
       return httpRequest(`/api/sessions/${encodeURIComponent(id)}/messages`, {
@@ -109,6 +107,10 @@
     // 5. GET /api/sessions/{id}/messages
     async getMessages(id) {
       return httpRequest(`/api/sessions/${encodeURIComponent(id)}/messages`);
+    },
+
+    async getTurnOutputs(id) {
+      return httpRequest(`/api/sessions/${encodeURIComponent(id)}/turn-outputs`);
     },
 
     // 6. POST /api/knowledge/upload
