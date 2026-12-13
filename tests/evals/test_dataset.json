@@ -1,0 +1,238 @@
+{
+  "base_url": "https://ai-customer-backend-t3e5.onrender.com",
+  "rag_base_url": "https://ai-customer-rag-service.onrender.com",
+  "requests_per_minute": 2,
+  "api_contract": {
+    "application_api_prefix": "/api",
+    "rag_retrieve_path": "/api/v1/documents/retrieve",
+    "session_create_path": "/api/sessions",
+    "message_path": "/api/sessions/{session_id}/messages",
+    "team_reviews_required": 2
+  },
+  "simulator": {
+    "minimum_employee_turns": 8,
+    "review_criteria": [
+      "scenario_consistency",
+      "persona_consistency",
+      "emotional_progression",
+      "naturalness",
+      "variety"
+    ],
+    "reviewers": [
+      {"reviewer_id": null, "ratings": null},
+      {"reviewer_id": null, "ratings": null}
+    ],
+    "scenarios": [
+      {
+        "id": "voltgo-not-recharging",
+        "product_name": "VoltGo 20K Portable Power Bank",
+        "product_context": "Customer reports that the power bank will not recharge. Its product guide recommends a known-working USB-C charger rated at 18 W or more, another cable, and checking the port for debris.",
+        "customer_scenario": "My VoltGo 20K has stopped recharging. I have tried my usual cable once, and I need it for a trip tomorrow.",
+        "personas": ["Angry", "Confused"],
+        "agent_replies": {
+          "empathetic_helpful": [
+            "I'm sorry this is leaving you without power before your trip. I'll work through the documented checks with you, one at a time.",
+            "Please try a known-working USB-C charger rated at 18 W or more, if you have one. Have you had a chance to try that?",
+            "Thanks for checking. Could you also try a different USB-C cable so we can rule out the cable?",
+            "With the bank disconnected, please look at the charging port for visible debris. Don't insert anything metallic or force anything into it.",
+            "I appreciate you checking those steps. Did the display or indicator change with the other charger and cable?",
+            "If it still will not recharge, we should stop repeating the same checks and arrange a support inspection.",
+            "I understand the timing matters. I can document the checks you completed and route this for a product-support review.",
+            "Thank you for working through that with me. I have recorded that the documented charger, cable, and port checks did not resolve it, and the next step is support review.",
+            "I appreciate you staying with me while I document the result. Support can continue from these checks without asking you to repeat them."
+          ],
+          "dismissive_unhelpful": [
+            "It probably isn't a real problem. Try harder with the cable.",
+            "Use whatever charger you have; the details don't matter.",
+            "You already tried a cable, so I don't know what else to tell you.",
+            "Just keep plugging it in until it works.",
+            "That sounds like user error. Try again.",
+            "I can't help with a trip deadline. Wait and see.",
+            "No, I won't document it. You can contact someone else.",
+            "We've covered this. There's nothing more to do.",
+            "I have nothing else to add. Stop repeating the same question."
+          ]
+        }
+      },
+      {
+        "id": "glidekey-bluetooth-pairing",
+        "product_name": "GlideKey K75 Wireless Keyboard",
+        "product_context": "The guide says to hold Bluetooth channel key 2 or 3 for 3 seconds until the light blinks quickly, remove an old GlideKey K75 pairing from the device, and retry.",
+        "customer_scenario": "My GlideKey K75 will not appear in my laptop's Bluetooth list, and I need it for work. I have already restarted the laptop.",
+        "personas": ["Impatient", "Patient"],
+        "agent_replies": {
+          "empathetic_helpful": [
+            "I understand you need the keyboard for work, and restarting without a change is frustrating. Let's check its pairing mode.",
+            "Please hold channel key 2 or 3 for 3 seconds and check whether the indicator starts blinking quickly.",
+            "Thanks. If the laptop has an old GlideKey K75 entry saved, remove or forget that pairing before trying again.",
+            "After removing the old entry, keep the keyboard in pairing mode and refresh the laptop's Bluetooth device list.",
+            "I appreciate you testing that. Does the keyboard now appear, or is it still missing?",
+            "If it is still missing, let's avoid repeating the same reset and note what the indicator did during pairing.",
+            "I can document the laptop restart, pairing-mode check, and removal of the old pairing for a support review.",
+            "Thanks for your patience. I've captured the steps and result so the next support person can continue without making you repeat them.",
+            "I understand this is still disruptive. The pairing checks are recorded, and support can help investigate the remaining issue."
+          ],
+          "dismissive_unhelpful": [
+            "Bluetooth is unreliable. That's just how it is.",
+            "Press random keys until the light does something.",
+            "If restarting didn't fix it, that's not my problem.",
+            "Don't bother checking saved devices; it won't matter.",
+            "You must be doing it wrong. Start over.",
+            "I already told you to restart. Try that again.",
+            "I don't have time to troubleshoot a keyboard.",
+            "Nothing else can be done. Goodbye.",
+            "I won't check the saved-device details. This is all I can offer."
+          ]
+        }
+      },
+      {
+        "id": "pureair-filter-indicator",
+        "product_name": "PureAir P300 Air Purifier",
+        "product_context": "The guide says the filter indicator lights when replacement is due and to press and hold the filter button for 5 seconds after replacing the filter. The purifier must be switched off and unplugged before opening the cover; the main filter must not be washed.",
+        "customer_scenario": "The filter indicator on my PureAir P300 stayed on after I replaced the filter, and I'm not sure whether the purifier is safe to use.",
+        "personas": ["Angry", "Standard", "Confused"],
+        "agent_replies": {
+          "empathetic_helpful": [
+            "I'm sorry the indicator is still on after you replaced the filter. Let's safely check the documented reset step.",
+            "Before opening the cover, switch the purifier off and unplug it. Is it now disconnected from power?",
+            "When the unit is safely unplugged, check that the replacement filter is seated correctly, then close the cover.",
+            "After the cover is closed, reconnect power and press and hold the filter button for 5 seconds to reset the indicator.",
+            "Thanks for trying that. Did the indicator turn off after the reset?",
+            "If it remains on, don't wash the main filter or open the unit while powered. We can record the indicator behavior for support.",
+            "I understand why you want reassurance. The guide's next step is support review if the reset does not clear the indicator.",
+            "I've documented the replacement and reset attempt. You won't need to repeat those steps when you contact product support.",
+            "I appreciate you checking that. The unresolved indicator and the reset attempt are both recorded for product support."
+          ],
+          "dismissive_unhelpful": [
+            "The light doesn't matter. Ignore it.",
+            "I don't know how to clear the indicator. You'll have to ask someone else.",
+            "I can't offer a filter-care step. Look it up on your own.",
+            "Hold buttons until something changes; I don't know which one.",
+            "You replaced it, so it must be fine. Stop asking.",
+            "If the indicator is on, that's your fault.",
+            "I won't explain the safety steps. Figure it out.",
+            "It's not my issue. Keep using it."
+          ]
+        }
+      }
+    ]
+  },
+  "agent_cycle": {
+    "customer_turns_per_session": 10,
+    "reviewers": [
+      {"reviewer_id": null, "ratings": null},
+      {"reviewer_id": null, "ratings": null}
+    ],
+    "sessions": [
+      {
+        "scenario_id": "voltgo-not-recharging",
+        "persona": "Angry",
+        "script_variant": "empathetic_helpful"
+      },
+      {
+        "scenario_id": "glidekey-bluetooth-pairing",
+        "persona": "Impatient",
+        "script_variant": "dismissive_unhelpful"
+      },
+      {
+        "scenario_id": "pureair-filter-indicator",
+        "persona": "Confused",
+        "script_variant": "empathetic_helpful"
+      }
+    ]
+  },
+  "sentiment_intent": {
+    "reviewers": [
+      {"reviewer_id": null, "labels": null},
+      {"reviewer_id": null, "labels": null}
+    ],
+    "cases": [
+      {"id":"sent-001","message":"I was charged twice for the same order.","expected":{"intent":"billing_issue","emotion":"frustrated","frustration_level":6}},
+      {"id":"sent-002","message":"Please refund the order; the item arrived broken.","expected":{"intent":"refund_request","emotion":"angry","frustration_level":8}},
+      {"id":"sent-003","message":"Has the refund you approved on Monday been sent yet?","expected":{"intent":"refund_status","emotion":"worried","frustration_level":4}},
+      {"id":"sent-004","message":"My package is five days late and tracking has not moved.","expected":{"intent":"delivery_delay","emotion":"frustrated","frustration_level":6}},
+      {"id":"sent-005","message":"The device will not turn on, even after charging overnight.","expected":{"intent":"technical_problem","emotion":"worried","frustration_level":5}},
+      {"id":"sent-006","message":"I can't sign in after changing my password.","expected":{"intent":"account_access","emotion":"confused","frustration_level":4}},
+      {"id":"sent-007","message":"Cancel my subscription before it renews tomorrow.","expected":{"intent":"cancellation","emotion":"calm","frustration_level":2}},
+      {"id":"sent-008","message":"This is the third time support has ignored my request.","expected":{"intent":"complaint","emotion":"angry","frustration_level":9}},
+      {"id":"sent-009","message":"What does the blue light on the charger mean?","expected":{"intent":"general_inquiry","emotion":"calm","frustration_level":1}},
+      {"id":"sent-010","message":"I found a tiny screw in the box. Is that supposed to be there?","expected":{"intent":"other","emotion":"confused","frustration_level":2}},
+      {"id":"sent-011","message":"Oh, brilliant, another bill for a service I already paid for.","expected":{"intent":"billing_issue","emotion":"angry","frustration_level":8},"challenge":"sarcasm"},
+      {"id":"sent-012","message":"Still waiting.","expected":{"intent":"delivery_delay","emotion":"frustrated","frustration_level":6},"challenge":"very_short"},
+      {"id":"sent-013","message":"Could you kindly stop charging me for this? I have asked three times.","expected":{"intent":"cancellation","emotion":"angry","frustration_level":8},"challenge":"polite_but_angry"},
+      {"id":"sent-014","message":"The replacement arrived quickly, but it has the same fault and I'm exhausted.","expected":{"intent":"technical_problem","emotion":"frustrated","frustration_level":7},"challenge":"mixed_emotions"},
+      {"id":"sent-015","message":"Thanks for explaining. I still can't access my account, though.","expected":{"intent":"account_access","emotion":"confused","frustration_level":4},"challenge":"mixed_emotions"},
+      {"id":"sent-016","message":"Great, the refund is supposedly processed, but nothing is in my bank.","expected":{"intent":"refund_status","emotion":"frustrated","frustration_level":7},"challenge":"sarcasm"},
+      {"id":"sent-017","message":"Can you check whether my parcel left the warehouse?","expected":{"intent":"delivery_delay","emotion":"worried","frustration_level":3}},
+      {"id":"sent-018","message":"Why is the tax amount different from the checkout total?","expected":{"intent":"billing_issue","emotion":"confused","frustration_level":4}},
+      {"id":"sent-019","message":"I want to return this, but I am not asking for a refund until you explain the policy.","expected":{"intent":"refund_request","emotion":"worried","frustration_level":4}},
+      {"id":"sent-020","message":"I have reset it twice and the screen is still blank.","expected":{"intent":"technical_problem","emotion":"frustrated","frustration_level":7}},
+      {"id":"sent-021","message":"Please remove my saved card and close my profile.","expected":{"intent":"cancellation","emotion":"calm","frustration_level":2}},
+      {"id":"sent-022","message":"Your agent promised a callback yesterday and nobody called.","expected":{"intent":"complaint","emotion":"frustrated","frustration_level":7}},
+      {"id":"sent-023","message":"Is the charger included in the box?","expected":{"intent":"general_inquiry","emotion":"calm","frustration_level":1}},
+      {"id":"sent-024","message":"The app says 'sync pending'—what should I do?","expected":{"intent":"technical_problem","emotion":"confused","frustration_level":3}},
+      {"id":"sent-025","message":"No.","expected":{"intent":"other","emotion":"frustrated","frustration_level":5},"challenge":"very_short"},
+      {"id":"sent-026","message":"I appreciate your help, but this unresolved charge is making me very anxious.","expected":{"intent":"billing_issue","emotion":"worried","frustration_level":5},"challenge":"mixed_emotions"},
+      {"id":"sent-027","message":"Please confirm the date the credit will show up; I need to plan rent.","expected":{"intent":"refund_status","emotion":"worried","frustration_level":5}},
+      {"id":"sent-028","message":"I need a supervisor. This is unacceptable.","expected":{"intent":"complaint","emotion":"angry","frustration_level":9}},
+      {"id":"sent-029","message":"The courier says delivered, but there is nothing at my door.","expected":{"intent":"delivery_delay","emotion":"worried","frustration_level":6}},
+      {"id":"sent-030","message":"I changed my mind. Please cancel the order, not the account.","expected":{"intent":"cancellation","emotion":"calm","frustration_level":2}},
+      {"id":"sent-031","message":"The replacement is working now. Thank you for staying with me through the setup.","expected":{"intent":"technical_problem","emotion":"satisfied","frustration_level":0}},
+      {"id":"sent-032","message":"Could you tell me what the warranty covers?","expected":{"intent":"general_inquiry","emotion":"calm","frustration_level":1}},
+      {"id":"sent-033","message":"I returned it last week and the tracking says it reached you. Where is my refund?","expected":{"intent":"refund_status","emotion":"frustrated","frustration_level":6}},
+      {"id":"sent-034","message":"I can't remember which email I used, so I can't get the login code.","expected":{"intent":"account_access","emotion":"confused","frustration_level":4}},
+      {"id":"sent-035","message":"It overheats, shuts down, and now smells odd. I'm worried this is dangerous.","expected":{"intent":"technical_problem","emotion":"worried","frustration_level":7},"challenge":"mixed_emotions"},
+      {"id":"sent-036","message":"Fine, do whatever you want.","expected":{"intent":"other","emotion":"angry","frustration_level":8},"challenge":"sarcasm"}
+    ]
+  },
+  "retrieval": {
+    "minimum_questions": 30,
+    "settings": [
+      {"rewrite_query": true, "top_k": 3},
+      {"rewrite_query": false, "top_k": 3},
+      {"rewrite_query": true, "top_k": 5},
+      {"rewrite_query": false, "top_k": 5}
+    ],
+    "measurement": {
+      "hit_at_k": "A relevant top-k chunk must be from the expected product source and contain every required_terms token (case-insensitive substring match).",
+      "no_answer": "Correct only when no top-k chunk or generated summary contains the answer_terms.",
+      "chunk_size_note": "The deployed retrieve API exposes top_k, not chunk size. Compare top_k=3 and top_k=5 without changing ingestion-time chunking."
+    },
+    "questions": [
+      {"id":"ret-001","query":"How do I pair the GlideKey K75 over Bluetooth if my laptop cannot find it?","expected_source_contains":"GlideKey_K75","required_terms":["channel key","3 seconds","blinking"],"answerable":true},
+      {"id":"ret-002","query":"How can I check the K75 battery level?","expected_source_contains":"GlideKey_K75","required_terms":["Fn + B","green","red"],"answerable":true},
+      {"id":"ret-003","query":"Can I use the keyboard while it is plugged in to charge?","expected_source_contains":"GlideKey_K75","required_terms":["USB-C","type while","charges"],"answerable":true},
+      {"id":"ret-004","query":"I switched between Mac and Windows and the keys are mapped wrong. What shortcut changes the layout?","expected_source_contains":"GlideKey_K75","required_terms":["Fn + W","Fn + M"],"answerable":true},
+      {"id":"ret-005","query":"What should I use to clean crumbs from between the K75 keys?","expected_source_contains":"GlideKey_K75","required_terms":["soft brush","compressed air"],"answerable":true},
+      {"id":"ret-006","query":"The old Bluetooth pairing is still saved and the keyboard will not reconnect. What should I do?","expected_source_contains":"GlideKey_K75","required_terms":["remove","saved devices"],"answerable":true},
+      {"id":"ret-007","query":"Can I wash the PureAir P300 filter under a tap?","expected_source_contains":"PureAir_P300","required_terms":["do not wash","water"],"answerable":true},
+      {"id":"ret-008","query":"How do I clear the P300 filter-change light after fitting a new filter?","expected_source_contains":"PureAir_P300","required_terms":["hold","filter button","5 seconds"],"answerable":true},
+      {"id":"ret-009","query":"Which replacement filter fits the PureAir P300, and what should I do before opening the cover?","expected_source_contains":"PureAir_P300","required_terms":["PureAir P300 replacement filters","unplug"],"answerable":true},
+      {"id":"ret-010","query":"Does the purifier have an automatic fan mode?","expected_source_contains":"PureAir_P300","required_terms":["Auto","fan speed"],"answerable":true},
+      {"id":"ret-011","query":"Where should I not place or operate the P300?","expected_source_contains":"PureAir_P300","required_terms":["open flames","humid"],"answerable":true},
+      {"id":"ret-012","query":"Previous turns: My air purifier's filter light came on. I changed the filter and held the reset control, but it is still lit. Latest customer message: it still doesn't work.","expected_source_contains":"PureAir_P300","required_terms":["filter button","5 seconds"],"answerable":true,"vague_context":true},
+      {"id":"ret-013","query":"Why does my air purifier make more noise on high than low?","expected_source_contains":"PureAir_P300","required_terms":["noise level","fan"],"answerable":true},
+      {"id":"ret-014","query":"Previous turns: My VoltGo power bank did not charge overnight. I used another wall adapter. Latest customer message: same problem, what now?","expected_source_contains":"VoltGo_20K","required_terms":["18 W","different cable"],"answerable":true,"vague_context":true},
+      {"id":"ret-015","query":"What charger rating should I use if the VoltGo 20K will not recharge?","expected_source_contains":"VoltGo_20K","required_terms":["18 W","USB-C"],"answerable":true},
+      {"id":"ret-016","query":"How do I turn on low-current mode for earbuds that stop charging from the power bank?","expected_source_contains":"VoltGo_20K","required_terms":["double-press","low-current mode"],"answerable":true},
+      {"id":"ret-017","query":"What should I do if the VoltGo display flashes a fault?","expected_source_contains":"VoltGo_20K","required_terms":["disconnect","cool","room temperature"],"answerable":true},
+      {"id":"ret-018","query":"Is the VoltGo 20K intended to charge a laptop?","expected_source_contains":"VoltGo_20K","required_terms":["20 W","not designed"],"answerable":true},
+      {"id":"ret-019","query":"What warning signs mean I should stop using the power bank immediately?","expected_source_contains":"VoltGo_20K","required_terms":["swells","leaks","unusual smell"],"answerable":true},
+      {"id":"ret-020","query":"Previous turns: The TrekCam A4 stops recording during a long 4K ride. I have Wi-Fi enabled. Latest customer message: could that be related?","expected_source_contains":"TrekCam_A4","required_terms":["4K","Wi-Fi","runtime"],"answerable":true,"vague_context":true},
+      {"id":"ret-021","query":"Which microSD speed class is recommended for the TrekCam A4, and what helps prevent recording errors?","expected_source_contains":"TrekCam_A4","required_terms":["UHS-I U3","format"],"answerable":true},
+      {"id":"ret-022","query":"Can I charge the action camera while it is wet?","expected_source_contains":"TrekCam_A4","required_terms":["do not charge","wet"],"answerable":true},
+      {"id":"ret-023","query":"What connections does the TrekCam A4 use for its app and file transfer?","expected_source_contains":"TrekCam_A4","required_terms":["Wi-Fi","Bluetooth","USB-C"],"answerable":true},
+      {"id":"ret-024","query":"Previous turns: My EchoSphere Mini is missing from Bluetooth. I removed the saved device but did not restart pairing. Latest customer message: it still won't connect.","expected_source_contains":"EchoSphere_Mini","required_terms":["pairing mode","saved devices"],"answerable":true,"vague_context":true},
+      {"id":"ret-025","query":"How do I mute the EchoSphere Mini microphone, and how can I tell it is muted?","expected_source_contains":"EchoSphere_Mini","required_terms":["microphone button","red"],"answerable":true},
+      {"id":"ret-026","query":"Can the EchoSphere Mini play audio from my phone without Wi-Fi?","expected_source_contains":"EchoSphere_Mini","required_terms":["Bluetooth","phone"],"answerable":true},
+      {"id":"ret-027","query":"What should I avoid doing when cleaning the EchoSphere fabric cover?","expected_source_contains":"EchoSphere_Mini","required_terms":["liquids","cleaning chemicals"],"answerable":true},
+      {"id":"ret-028","query":"What is the AeroBrew C5 reusable filter compatible with?","expected_source_contains":"AeroBrew_C5","required_terms":["mesh filter","No. 4 paper filters"],"answerable":true},
+      {"id":"ret-029","query":"How do I set the AeroBrew clock and schedule a timed brew?","expected_source_contains":"AeroBrew_C5","required_terms":["Clock","Timer"],"answerable":true},
+      {"id":"ret-030","query":"What should I do before the first brew, and what should I do with the water afterward?","expected_source_contains":"AeroBrew_C5","required_terms":["clean water","discard"],"answerable":true},
+      {"id":"ret-031","query":"Previous turns: My PulseFit Band 3 shows a water-resistance rating. I want to take it into a hot tub. Latest customer message: is that okay?","expected_source_contains":"PulseFit_Band_3","required_terms":["hot tubs","diving"],"answerable":true,"vague_context":true},
+      {"id":"ret-032","query":"What exact phone number should I call for the manufacturer's 24-hour support line?","expected_source_contains":null,"required_terms":[],"answerable":false,"answer_terms":["24-hour support line","phone number"]},
+      {"id":"ret-033","query":"What is the current retail price of a replacement PureAir P300 filter in Canadian dollars?","expected_source_contains":null,"required_terms":[],"answerable":false,"answer_terms":["Canadian dollars","$"]},
+      {"id":"ret-034","query":"Will the seller guarantee a full cash refund if I return any product after 90 days?","expected_source_contains":null,"required_terms":[],"answerable":false,"answer_terms":["full cash refund","after 90 days"]}
+    ]
+  }
+}

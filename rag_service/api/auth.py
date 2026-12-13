@@ -1,3 +1,4 @@
+import hmac
 import logging
 import re
 from typing import Optional
@@ -25,14 +26,22 @@ async def verify_session_id(
 
     clean_sid = x_session_id.strip()
 
-    # 1. System administrative override for global knowledge uploads
-    if clean_sid.upper() == "SYSTEM":
-        if x_internal_secret and x_internal_secret == settings.rag_internal_secret:
-            return "SYSTEM"
+    configured_secret = settings.rag_internal_secret.strip()
+    if not configured_secret:
+        logger.error("RAG_INTERNAL_SECRET is not configured")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="RAG internal authentication is not configured",
+        )
+    if not x_internal_secret or not hmac.compare_digest(x_internal_secret, configured_secret):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="SYSTEM administrative session access requires a valid 'X-Internal-Secret' header.",
+            detail="A valid X-Internal-Secret header is required",
         )
+
+    # 1. System administrative override for global knowledge uploads
+    if clean_sid.upper() == "SYSTEM":
+        return "SYSTEM"
 
     # 2. Basic structural validation of Backend-generated Session IDs (e.g., SES-...)
     if not clean_sid.startswith("SES-"):
@@ -42,28 +51,45 @@ async def verify_session_id(
         )
 
     # 3. Remote Backend Verification Call
-    if settings.verify_sessions_with_backend and settings.backend_url:
-        verify_url = f"{settings.backend_url.rstrip('/')}/api/sessions/{clean_sid}/verify"
+    if settings.verify_sessions_with_backend:
+        if not settings.backend_url:
+            logger.error("BACKEND_URL must be configured when session verification is enabled")
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Backend session verification is not configured",
+            )
+
+        verify_url = f"{settings.backend_url}/api/sessions/{clean_sid}/verify"
         try:
-            async with httpx.AsyncClient(timeout=3.5) as client:
+            async with httpx.AsyncClient(timeout=10.0) as client:
                 res = await client.get(verify_url)
                 if res.status_code == 200:
                     data = res.json()
                     if data.get("valid"):
                         logger.info(f"Session '{clean_sid}' successfully verified against backend.")
                         return clean_sid
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN,
+                        detail=f"Session verification failed: '{clean_sid}' is not active in the backend.",
+                    )
                 elif res.status_code == 404:
                     logger.warning(f"Session '{clean_sid}' rejected: not found in backend.")
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail=f"Session verification failed: '{clean_sid}' was not found or is inactive in the backend.",
                     )
+                res.raise_for_status()
+                raise HTTPException(
+                    status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                    detail="Backend session verification returned an unexpected response",
+                )
+        except HTTPException:
+            raise
         except httpx.RequestError as exc:
-            # If backend is temporarily unreachable during isolated microservice startup or testing:
-            logger.warning(
-                f"Backend verification unreachable for session '{clean_sid}' ({exc}); validating format and internal secret."
-            )
-            if x_internal_secret == settings.rag_internal_secret or not settings.verify_sessions_with_backend:
-                return clean_sid
+            logger.exception("Backend verification failed for session '%s'", clean_sid)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Backend session verification is unavailable",
+            ) from exc
 
     return clean_sid

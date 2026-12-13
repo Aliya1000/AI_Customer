@@ -1,8 +1,11 @@
 import asyncio
 import json
+import logging
 import re
 from typing import List, Optional
 from fastapi import HTTPException
+
+logger = logging.getLogger(__name__)
 
 try:
     from backend.app.schemas.session import SessionCreate, SessionResponse, SessionUpdate
@@ -10,12 +13,14 @@ try:
     from backend.app.llm.llm_service import LiveLLMService
     from backend.app.llm.simulator import CustomerSimulator
     from backend.app.services.turn_service import TurnService
+    from backend.app.services.agent_errors import agent_failure_http_exception, is_rate_limited
 except ImportError:
     from app.schemas.session import SessionCreate, SessionResponse, SessionUpdate
     from app.supabase_client import SessionRepository, MessageRepository
     from app.llm.llm_service import LiveLLMService
     from app.llm.simulator import CustomerSimulator
     from app.services.turn_service import TurnService
+    from app.services.agent_errors import agent_failure_http_exception, is_rate_limited
 
 class SessionService:
     def __init__(
@@ -47,8 +52,15 @@ class SessionService:
                     "",
                     1,
                 )
-            except RuntimeError as e:
-                raise HTTPException(status_code=503, detail=str(e)) from e
+            except Exception as e:
+                if is_rate_limited(e):
+                    logger.warning("Live model rate limit before creating customer session: %s", e)
+                else:
+                    logger.exception("Customer simulation failed before session creation")
+                raise agent_failure_http_exception(
+                    "Customer simulation is temporarily unavailable",
+                    e,
+                ) from e
 
         session_dict = self.session_repo.create_session(data)
         session_id = session_dict["session_id"]
@@ -68,9 +80,27 @@ class SessionService:
                     customer_simulation=simulation,
                 )
             except Exception as e:
-                raise HTTPException(
-                    status_code=503,
-                    detail="Initial customer turn analysis or knowledge retrieval failed",
+                if is_rate_limited(e):
+                    logger.warning(
+                        "Live model rate limit for initial turn in session %s: %s",
+                        session_id,
+                        e,
+                    )
+                else:
+                    logger.exception(
+                        "Initial agents failed for session %s and message %s",
+                        session_id,
+                        initial_message.get("message_id"),
+                    )
+                try:
+                    self.session_repo.update_session(session_id, {"status": "completed"})
+                except Exception:
+                    logger.exception("Could not close incomplete session %s", session_id)
+                raise agent_failure_http_exception(
+                    "Initial customer turn analysis or knowledge retrieval failed",
+                    e,
+                    session_id=session_id,
+                    session_status="completed",
                 ) from e
         elif data.interaction_mode == "manual":
             initial_message = self.message_repo.create_message(
@@ -108,9 +138,24 @@ class SessionService:
                 history=history or [message],
             )
         except Exception as e:
-            raise HTTPException(
-                status_code=503,
-                detail="Initial customer turn analysis or knowledge retrieval failed",
+            session_id = str(session["session_id"])
+            if is_rate_limited(e):
+                logger.warning("Live model rate limit for initial turn in session %s: %s", session_id, e)
+            else:
+                logger.exception(
+                    "Initial agents failed for session %s and message %s",
+                    session_id,
+                    message.get("message_id"),
+                )
+            try:
+                self.session_repo.update_session(session_id, {"status": "completed"})
+            except Exception:
+                logger.exception("Could not close incomplete session %s", session_id)
+            raise agent_failure_http_exception(
+                "Initial customer turn analysis or knowledge retrieval failed",
+                e,
+                session_id=session_id,
+                session_status="completed",
             ) from e
 
     @staticmethod

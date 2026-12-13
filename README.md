@@ -252,6 +252,12 @@ CHUNK_SIZE=800
 CHUNK_OVERLAP=150
 ```
 
+For Render, set `BACKEND_URL` on the RAG service to the backend's reachable
+HTTPS origin (currently `https://ai-customer-backend-t3e5.onrender.com`). Do not
+use `http://backend:8000` there; that hostname exists only on the Docker Compose
+network. When verification is enabled, retrieval fails closed if the backend
+cannot be reached.
+
 ### 3. Supabase One-Time Database Setup
 
 If you created your Supabase tables manually or via migrations, execute the following SQL in your **[Supabase SQL Editor](https://supabase.com/dashboard)** to grant proper permissions to `service_role` and `anon`:

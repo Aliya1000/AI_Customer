@@ -1,4 +1,5 @@
 import logging
+import asyncio
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
@@ -160,11 +161,23 @@ class RAGServiceClient:
         Calls RAG microservice: GET /api/v1/health
         """
         url = f"{self.base_url}/api/v1/health"
-        try:
-            async with httpx.AsyncClient(timeout=2.5) as client:
-                res = await client.get(url)
+        last_error: Optional[Exception] = None
+        for attempt in range(3):
+            try:
+                # Hosted RAG instances can take several seconds to wake from an
+                # idle state. A short one-shot timeout caused backend startup
+                # restarts while the RAG service was still becoming available.
+                async with httpx.AsyncClient(timeout=20.0) as client:
+                    res = await client.get(url)
                 if res.status_code == 200:
                     return res.json()
-        except Exception as e:
-            raise RuntimeError(f"RAG service is unavailable at {self.base_url}") from e
-        raise RuntimeError(f"RAG health check returned HTTP {res.status_code}")
+                last_error = RuntimeError(
+                    f"RAG health check returned HTTP {res.status_code}: {res.text[:300]}"
+                )
+            except Exception as exc:
+                last_error = exc
+
+            if attempt < 2:
+                await asyncio.sleep(2 ** attempt)
+
+        raise RuntimeError(f"RAG service is unavailable at {self.base_url}") from last_error

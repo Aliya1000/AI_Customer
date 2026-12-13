@@ -13,6 +13,7 @@ try:
     from backend.app.llm.llm_service import LiveLLMService
     from backend.app.llm.simulator import CustomerSimulator
     from backend.app.services.turn_service import TurnService
+    from backend.app.services.agent_errors import agent_failure_http_exception, is_rate_limited
 except ImportError:
     from app.schemas.message import MessageCreate, MessageResponse, SendMessageResponse
     from app.supabase_client import (
@@ -22,6 +23,7 @@ except ImportError:
     from app.llm.llm_service import LiveLLMService
     from app.llm.simulator import CustomerSimulator
     from app.services.turn_service import TurnService
+    from app.services.agent_errors import agent_failure_http_exception, is_rate_limited
 
 try:
     from backend.app.services.rag_client import RAGServiceClient
@@ -53,6 +55,13 @@ class MessageService:
             session_repo=self.session_repo,
         )
 
+    def _close_failed_session(self, session_id: str) -> None:
+        """Keep a failed agent turn from leaving an unusable active session."""
+        try:
+            self.session_repo.update_session(session_id, {"status": "completed"})
+        except Exception:
+            logger.exception("Could not close session %s after an agent failure", session_id)
+
     async def send_message(self, session_id: str, payload: MessageCreate) -> SendMessageResponse:
         session = self.session_repo.get_session(session_id)
         if not session:
@@ -64,7 +73,57 @@ class MessageService:
         if not payload.message_text or not payload.message_text.strip():
             raise HTTPException(status_code=422, detail="message_text cannot be empty or whitespace-only")
 
-        # Save the message supplied by the employee/customer.
+        # Prepare the next simulated customer response before persisting the
+        # employee message. If the live provider is rate-limited during history
+        # compaction or simulation, the caller can safely retry without creating
+        # duplicate messages in Supabase.
+        simulator_turn = (
+            session.get("interaction_mode") == "simulator"
+            and payload.sender == "employee"
+        )
+        simulated_reply: Optional[MessageResponse] = None
+        simulation = None
+        if simulator_turn:
+            stored_history = self.message_repo.get_messages_for_session(session_id)
+            customer_turn = sum(
+                1 for item in stored_history
+                if item.get("sender") == "customer"
+            ) + 1
+            try:
+                session, compacted_history = await self.turn_service.compact_history(
+                    session,
+                    stored_history,
+                )
+                generation_history = [
+                    *compacted_history,
+                    {"sender": "employee", "message_text": payload.message_text},
+                ]
+                simulation = await asyncio.to_thread(
+                    self.simulator.generate_turn,
+                    session,
+                    generation_history,
+                    session.get("conversation_summary", ""),
+                    customer_turn,
+                )
+            except Exception as e:
+                if is_rate_limited(e):
+                    logger.warning(
+                        "Live model rate limit while preparing customer turn for session %s: %s",
+                        session_id,
+                        e,
+                    )
+                else:
+                    logger.exception(
+                        "Could not prepare the next customer turn for session %s",
+                        session_id,
+                    )
+                raise agent_failure_http_exception(
+                    "Customer turn preparation is temporarily unavailable",
+                    e,
+                    session_id=session_id,
+                ) from e
+
+        # Persist only after the live simulator has produced a valid response.
         saved_rec = self.message_repo.create_message(
             session_id=session_id,
             sender=payload.sender,
@@ -72,28 +131,7 @@ class MessageService:
         )
         saved_message = MessageResponse(**saved_rec)
 
-        # In simulator mode, the customer agent responds to each employee turn.
-        simulated_reply: Optional[MessageResponse] = None
-        if session.get("interaction_mode") == "simulator" and payload.sender == "employee":
-            session, history = await self.turn_service.compact_history(
-                session,
-                self.message_repo.get_messages_for_session(session_id),
-            )
-            customer_turn = sum(
-                1 for item in self.message_repo.get_messages_for_session(session_id)
-                if item.get("sender") == "customer"
-            ) + 1
-            try:
-                simulation = await asyncio.to_thread(
-                    self.simulator.generate_turn,
-                    session,
-                    history,
-                    session.get("conversation_summary", ""),
-                    customer_turn,
-                )
-            except RuntimeError as e:
-                raise HTTPException(status_code=503, detail=str(e)) from e
-
+        if simulator_turn:
             saved_at = datetime.fromisoformat(saved_message.timestamp.replace("Z", "+00:00"))
             sim_at = max(datetime.now(timezone.utc), saved_at + timedelta(microseconds=1))
             sim_ts = sim_at.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
@@ -105,8 +143,6 @@ class MessageService:
                 timestamp=sim_ts,
             )
             simulated_reply = MessageResponse(**sim_rec)
-        else:
-            simulation = None
 
         customer_turn_message = simulated_reply or (
             saved_message if payload.sender == "customer" else None
@@ -125,11 +161,27 @@ class MessageService:
                     history=all_messages,
                     customer_simulation=simulation,
                 )
-            except RuntimeError as e:
-                raise HTTPException(status_code=503, detail=str(e)) from e
             except Exception as e:
-                logger.exception("Turn agents failed for message %s", customer_turn_message.message_id)
-                raise HTTPException(status_code=503, detail="Turn analysis or knowledge retrieval failed") from e
+                if is_rate_limited(e):
+                    logger.warning(
+                        "Live model rate limit for session %s, message %s: %s",
+                        session_id,
+                        customer_turn_message.message_id,
+                        e,
+                    )
+                else:
+                    logger.exception(
+                        "Turn agents failed for session %s and message %s",
+                        session_id,
+                        customer_turn_message.message_id,
+                    )
+                self._close_failed_session(session_id)
+                raise agent_failure_http_exception(
+                    "Turn analysis or knowledge retrieval failed",
+                    e,
+                    session_id=session_id,
+                    session_status="completed",
+                ) from e
 
         return SendMessageResponse(
             saved_message=saved_message,
