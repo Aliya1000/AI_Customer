@@ -20,7 +20,10 @@ def test_malformed_session_id_rejected():
     """Session IDs not conforming to backend SES- pattern are rejected with 422."""
     res = client.post(
         "/api/v1/documents/retrieve",
-        headers={"X-Session-ID": "INVALID-FORMAT-123"},
+        headers={
+            "X-Session-ID": "INVALID-FORMAT-123",
+            "X-Internal-Secret": settings.rag_internal_secret,
+        },
         json={"query": "test warranty", "top_k": 2},
     )
     assert res.status_code == 422
