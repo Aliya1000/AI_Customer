@@ -1,6 +1,6 @@
+import asyncio
 import hmac
 import logging
-import re
 from typing import Optional
 from fastapi import Header, HTTPException, status
 import httpx
@@ -60,36 +60,69 @@ async def verify_session_id(
             )
 
         verify_url = f"{settings.backend_url}/api/sessions/{clean_sid}/verify"
-        try:
-            async with httpx.AsyncClient(timeout=10.0) as client:
-                res = await client.get(verify_url)
+        last_error: Optional[httpx.RequestError] = None
+        for attempt in range(3):
+            try:
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    res = await client.get(verify_url)
+
                 if res.status_code == 200:
                     data = res.json()
                     if data.get("valid"):
-                        logger.info(f"Session '{clean_sid}' successfully verified against backend.")
+                        logger.info("Session '%s' verified against backend.", clean_sid)
                         return clean_sid
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail=f"Session verification failed: '{clean_sid}' is not active in the backend.",
                     )
-                elif res.status_code == 404:
-                    logger.warning(f"Session '{clean_sid}' rejected: not found in backend.")
+                if res.status_code == 404:
+                    logger.warning("Session '%s' rejected: not found in backend.", clean_sid)
                     raise HTTPException(
                         status_code=status.HTTP_403_FORBIDDEN,
                         detail=f"Session verification failed: '{clean_sid}' was not found or is inactive in the backend.",
                     )
-                res.raise_for_status()
+                if res.status_code >= 500:
+                    last_error = httpx.RequestError(
+                        f"Backend verification returned HTTP {res.status_code}",
+                        request=res.request,
+                    )
+                    if attempt < 2:
+                        logger.warning(
+                            "Backend verification returned HTTP %s for session '%s'; retrying",
+                            res.status_code,
+                            clean_sid,
+                        )
+                        await asyncio.sleep(attempt + 1)
+                        continue
+                    break
                 raise HTTPException(
                     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                     detail="Backend session verification returned an unexpected response",
                 )
-        except HTTPException:
-            raise
-        except httpx.RequestError as exc:
-            logger.exception("Backend verification failed for session '%s'", clean_sid)
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Backend session verification is unavailable",
-            ) from exc
+            except HTTPException:
+                raise
+            except httpx.RequestError as exc:
+                last_error = exc
+                if attempt < 2:
+                    logger.warning(
+                        "Backend verification request to %s failed for session '%s' "
+                        "(attempt %s/3): %s",
+                        verify_url,
+                        clean_sid,
+                        attempt + 1,
+                        exc,
+                    )
+                    await asyncio.sleep(attempt + 1)
+
+        logger.error(
+            "Backend verification remained unavailable at %s for session '%s': %s",
+            verify_url,
+            clean_sid,
+            last_error,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Backend session verification is unavailable",
+        ) from last_error
 
     return clean_sid
