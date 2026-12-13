@@ -64,5 +64,19 @@ class MessageRepository:
         )
         return res.data[0] if res.data else None
 
+    def delete_message(self, message_id: str) -> bool:
+        """Remove a message that belongs to a turn rolled back after throttling."""
+        res = (
+            self.client.table("messages")
+            .delete()
+            .eq("message_id", message_id)
+            .execute()
+        )
+        return bool(res.data) or self.get_message_by_id(message_id) is None
+
+    def delete_for_session(self, session_id: str) -> None:
+        """Clear the transcript for a session after it is explicitly ended."""
+        self.client.table("messages").delete().eq("session_id", session_id).execute()
+
 
 message_repo = MessageRepository()

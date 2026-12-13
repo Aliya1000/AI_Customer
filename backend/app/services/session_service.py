@@ -80,6 +80,7 @@ class SessionService:
                     customer_simulation=simulation,
                 )
             except Exception as e:
+                rate_limited = is_rate_limited(e)
                 if is_rate_limited(e):
                     logger.warning(
                         "Live model rate limit for initial turn in session %s: %s",
@@ -92,15 +93,22 @@ class SessionService:
                         session_id,
                         initial_message.get("message_id"),
                     )
+                session_status = "completed"
                 try:
-                    self.session_repo.update_session(session_id, {"status": "completed"})
+                    if rate_limited and self.session_repo.delete_session(session_id):
+                        # The initial customer message has no complete set of
+                        # agent outputs, so discard this failed new session.
+                        # A later create starts cleanly after quota is available.
+                        session_status = "deleted"
+                    else:
+                        self.session_repo.update_session(session_id, {"status": "completed"})
                 except Exception:
-                    logger.exception("Could not close incomplete session %s", session_id)
+                    logger.exception("Could not clean incomplete session %s", session_id)
                 raise agent_failure_http_exception(
                     "Initial customer turn analysis or knowledge retrieval failed",
                     e,
                     session_id=session_id,
-                    session_status="completed",
+                    session_status=session_status,
                 ) from e
         elif data.interaction_mode == "manual":
             initial_message = self.message_repo.create_message(
@@ -139,7 +147,8 @@ class SessionService:
             )
         except Exception as e:
             session_id = str(session["session_id"])
-            if is_rate_limited(e):
+            rate_limited = is_rate_limited(e)
+            if rate_limited:
                 logger.warning("Live model rate limit for initial turn in session %s: %s", session_id, e)
             else:
                 logger.exception(
@@ -147,15 +156,19 @@ class SessionService:
                     session_id,
                     message.get("message_id"),
                 )
+            session_status = "completed"
             try:
-                self.session_repo.update_session(session_id, {"status": "completed"})
+                if rate_limited and self.session_repo.delete_session(session_id):
+                    session_status = "deleted"
+                else:
+                    self.session_repo.update_session(session_id, {"status": "completed"})
             except Exception:
-                logger.exception("Could not close incomplete session %s", session_id)
+                logger.exception("Could not clean incomplete session %s", session_id)
             raise agent_failure_http_exception(
                 "Initial customer turn analysis or knowledge retrieval failed",
                 e,
                 session_id=session_id,
-                session_status="completed",
+                session_status=session_status,
             ) from e
 
     @staticmethod
@@ -229,6 +242,7 @@ class SessionService:
         if not session:
             raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
         if session.get("status") == "completed":
+            self.message_repo.delete_for_session(session_id)
             return SessionResponse(**session)
         if session.get("status") != "active":
             raise HTTPException(status_code=409, detail="Only active sessions can be ended")
@@ -236,4 +250,8 @@ class SessionService:
         updated = self.session_repo.update_session(session_id, {"status": "completed"})
         if not updated:
             raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
+        # A new session gets its own transcript. Once this session is explicitly
+        # ended, remove its messages; the database cascades the per-message agent
+        # outputs as well.
+        self.message_repo.delete_for_session(session_id)
         return SessionResponse(**updated)

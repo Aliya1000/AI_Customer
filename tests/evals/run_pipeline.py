@@ -206,6 +206,8 @@ def _failed_session_id(record: dict[str, Any]) -> str | None:
     """Extract an ID returned with a failed initial agent turn for cleanup."""
     body = _response_body(record)
     detail = body.get("detail") if isinstance(body, dict) else None
+    if isinstance(detail, dict) and detail.get("session_status") == "deleted":
+        return None
     session_id = detail.get("session_id") if isinstance(detail, dict) else None
     return str(session_id) if session_id else None
 

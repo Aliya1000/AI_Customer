@@ -62,6 +62,19 @@ class MessageService:
         except Exception:
             logger.exception("Could not close session %s after an agent failure", session_id)
 
+    def _rollback_rate_limited_turn(self, message_ids: List[str]) -> bool:
+        """Remove only the unprocessed turn so the active session can be retried."""
+        rolled_back = True
+        for message_id in reversed(message_ids):
+            try:
+                if not self.message_repo.delete_message(message_id):
+                    rolled_back = False
+                    logger.error("Could not remove unprocessed message %s", message_id)
+            except Exception:
+                rolled_back = False
+                logger.exception("Could not remove unprocessed message %s", message_id)
+        return rolled_back
+
     async def send_message(self, session_id: str, payload: MessageCreate) -> SendMessageResponse:
         session = self.session_repo.get_session(session_id)
         if not session:
@@ -162,25 +175,34 @@ class MessageService:
                     customer_simulation=simulation,
                 )
             except Exception as e:
-                if is_rate_limited(e):
+                rate_limited = is_rate_limited(e)
+                session_status = "completed"
+                if rate_limited:
                     logger.warning(
                         "Live model rate limit for session %s, message %s: %s",
                         session_id,
                         customer_turn_message.message_id,
                         e,
                     )
+                    turn_message_ids = [saved_message.message_id]
+                    if simulated_reply:
+                        turn_message_ids.append(simulated_reply.message_id)
+                    if self._rollback_rate_limited_turn(turn_message_ids):
+                        session_status = "active"
+                    else:
+                        self._close_failed_session(session_id)
                 else:
                     logger.exception(
                         "Turn agents failed for session %s and message %s",
                         session_id,
                         customer_turn_message.message_id,
                     )
-                self._close_failed_session(session_id)
+                    self._close_failed_session(session_id)
                 raise agent_failure_http_exception(
                     "Turn analysis or knowledge retrieval failed",
                     e,
                     session_id=session_id,
-                    session_status="completed",
+                    session_status=session_status,
                 ) from e
 
         return SendMessageResponse(
