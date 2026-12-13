@@ -20,8 +20,8 @@ async def test_clean_url_redirect_live_console():
 
 
 @pytest.mark.anyio
-async def test_session_lifecycle_and_rag_verification():
-    """Verify backend session creation and verification endpoint used by RAG service."""
+async def test_session_lifecycle():
+    """Verify backend session creation and message handling."""
     async with AsyncClient(transport=ASGITransport(app=backend_app), base_url="http://test") as backend_client:
         # 1. Create a new support session
         session_payload = {
@@ -36,15 +36,7 @@ async def test_session_lifecycle_and_rag_verification():
         session_id = session_data["session_id"]
         assert session_id.startswith("SES-")
 
-        # 2. Verify session verification endpoint (which RAG calls)
-        verify_res = await backend_client.get(f"/api/sessions/{session_id}/verify")
-        assert verify_res.status_code == 200
-        verify_data = verify_res.json()
-        assert verify_data["valid"] is True
-        assert verify_data["session_id"] == session_id
-        assert verify_data["product_name"] == "AeroSound Pro ANC Headphones"
-
-        # 3. Test sending a message to the backend
+        # 2. Test sending a message to the backend
         msg_payload = {
             "sender": "employee",
             "message_text": "Hello, thank you for contacting support. How can I help you today?",
@@ -57,8 +49,8 @@ async def test_session_lifecycle_and_rag_verification():
 
 
 @pytest.mark.anyio
-async def test_rag_service_with_backend_session_verification():
-    """Verify RAG service /documents/retrieve requires valid session verified with backend."""
+async def test_rag_service_with_internal_authentication():
+    """Verify RAG retrieval accepts authenticated SYSTEM requests without a backend callback."""
     # 1. Without session ID -> 401 Unauthorized
     async with AsyncClient(transport=ASGITransport(app=rag_app), base_url="http://test") as rag_client:
         res_no_sess = await rag_client.post(

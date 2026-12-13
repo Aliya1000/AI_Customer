@@ -26,11 +26,7 @@ class Settings:
     environment: str = os.getenv("ENVIRONMENT", "production")
     port: int = int(os.getenv("PORT", "8001"))
     host: str = os.getenv("HOST", "0.0.0.0")
-    # This is a separate Render service in production, so never assume the
-    # backend is reachable at localhost or a Docker Compose hostname.
-    backend_url: str = os.getenv("BACKEND_URL", "").strip().rstrip("/")
     rag_internal_secret: str = os.getenv("RAG_INTERNAL_SECRET", "rag-backend-secret-key-2026")
-    verify_sessions_with_backend: bool = os.getenv("VERIFY_SESSIONS_WITH_BACKEND", "true").lower() in ("1", "true", "yes")
 
     # Sample files are only used by the explicit CLI demo command.
     base_dir: Path = _PKG_DIR

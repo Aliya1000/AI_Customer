@@ -12,7 +12,6 @@ services:
     environment:
       - HOST=0.0.0.0
       - PORT=8001
-      - BACKEND_URL=http://backend:8000
       - RAG_INTERNAL_SECRET=rag-backend-secret-key-2026
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8001/api/v1/health')\""]

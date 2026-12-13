@@ -12,7 +12,7 @@ from .schemas import (
     HealthResponse,
     StatsResponse,
 )
-from .auth import verify_session_id
+from .auth import authenticate_backend_request
 from ..service import RAGService
 from ..parsers.vlm_image_parser import VLMImageParser
 
@@ -48,7 +48,7 @@ async def upload_documents(
         ...,
         description="List of document files (.pdf, .docx, .png, .jpg, .md, .txt, .json) to ingest"
     ),
-    session_id: str = Depends(verify_session_id),
+    session_id: str = Depends(authenticate_backend_request),
     service: RAGService = Depends(get_rag_service),
 ) -> UploadResponse:
     if not files:
@@ -89,7 +89,7 @@ async def upload_documents(
 )
 async def retrieve_relevant_information(
     request: RetrieveRequest,
-    session_id: str = Depends(verify_session_id),
+    session_id: str = Depends(authenticate_backend_request),
     service: RAGService = Depends(get_rag_service),
 ) -> RetrieveResponse:
     try:
@@ -112,7 +112,7 @@ async def retrieve_relevant_information(
 async def diagnose_product_image(
     file: UploadFile = File(...),
     notes: Optional[str] = Form(None),
-    session_id: str = Depends(verify_session_id),
+    session_id: str = Depends(authenticate_backend_request),
 ):
     try:
         content = await file.read()

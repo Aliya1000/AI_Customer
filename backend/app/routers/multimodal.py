@@ -47,7 +47,7 @@ async def diagnose_hardware_image(
     filename = file.filename or "photo.jpg"
     product_name = session.product_name or "Product"
 
-    # Delegate to standalone RAG microservice with session verification
+    # Delegate to the RAG service using backend-to-service authentication.
     rag_client = RAGServiceClient()
     try:
         diagnosis = await rag_client.diagnose_image(

@@ -51,8 +51,8 @@ def test_system_session_with_valid_secret_accepted():
     assert res.json().get("session_id") == "SYSTEM"
 
 
-def test_valid_backend_session_accepted():
-    """Valid backend-generated session ID format succeeds."""
+def test_valid_session_id_accepted_without_backend_callback():
+    """A formatted session ID and internal secret are accepted without a backend call."""
     res = client.post(
         "/api/v1/documents/retrieve",
         headers={

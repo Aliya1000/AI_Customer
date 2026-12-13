@@ -21,15 +21,15 @@ An enterprise-grade, microservice-based customer support platform. During live c
 |  * Query Analysis and Knowledge Retrieval (RAG)                                                                      |
 |  * LLM Provider Cascade: Groq (qwen/qwen3.8-27b) -> OpenAI -> Anthropic -> Gemini                                     |
 |  * Supabase Client: PostgreSQL Relational Repositories & S3 Storage                                                   |
-|  * Session Verification Authority (GET /api/sessions/{session_id}/verify)                                            |
+|  * Session lifecycle and message APIs                                                                                 |
 +-----------------------------------------------------------------------------------------------------------------------+
                                         |                                        |
-                     HTTP Client (X-Session-ID + Secret)                         | Live PostgREST Queries
+                HTTP Client (X-Session-ID + shared secret)                       | Live PostgREST Queries
                                         v                                        v
 +-------------------------------------------------------------+  +------------------------------------------------------+
 |                 RAG MICROSERVICE (:8001)                    |  |                 SUPABASE CLOUD                       |
 |                                                             |  |                                                      |
-|  * FastAPI Microservice with Session Auth Dependency        |  |  * PostgreSQL Database (sessions, messages,          |
+|  * FastAPI Microservice with Shared-Secret Auth             |  |  * PostgreSQL Database (sessions, messages,          |
 |  * Pinecone Serverless Hybrid Index (1024d dotproduct)      |  |    products, coaching_reports, knowledge_documents)  |
 |  * NVIDIA NIM Embeddings (nvidia/nemotron-3.5-embed-1b)     |  |  * Storage Bucket: knowledge-docs                    |
 |  * BM25 Sparse Keyword Vectorizer                           |  |  * Row-Level Security (RLS) & Audit Triggers         |
@@ -45,8 +45,8 @@ An enterprise-grade, microservice-based customer support platform. During live c
 1. **Decoupled Dual-Microservice Architecture**:
    * **Backend Service (`:8000`)**: Handles user authentication, session lifecycle, message streams, product catalog queries, coaching evaluation reports, and UI screen delivery.
    * **RAG Microservice (`:8001`)**: Independent vector search and document ingestion engine isolating heavy vector computation and multimodal processing from web serving.
-2. **Session Verification Protocol**:
-   * Every backend-to-RAG request transmits an `X-Session-ID: SES-...` header and internal shared secret. The RAG service actively validates the session against the backend's verification endpoint before returning knowledge context.
+2. **Service Authentication**:
+   * Backend-to-RAG requests transmit the session ID as context and an internal shared secret for authentication. RAG does not call back to the backend to verify a session, so retrieval does not depend on backend DNS or availability. The frontend uses the backend's normal session and message APIs; there is no separate session-verification endpoint.
 3. **Pinecone Hybrid Search & NVIDIA NIM**:
    * Combines dense semantic vector retrieval via NVIDIA NIM (`nvidia/nemotron-3.5-embed-1b`, 1024 dimensions) with sparse keyword retrieval via BM25, dynamically scaled by alpha weighting (`alpha=0.5`).
 4. **Live LLM Inference**:
@@ -121,7 +121,7 @@ AI_customer/
 │   ├── service.py                          # Async RAG service layer for FastAPI
 │   ├── api/
 │   │   ├── app.py                          # FastAPI RAG microservice application factory
-│   │   ├── auth.py                         # Inter-service session verification dependency
+│   │   ├── auth.py                         # Shared-secret authentication for backend requests
 │   │   ├── routes.py                       # Ingest, retrieve, diagnose & health endpoints
 │   │   └── schemas.py                      # Request/Response models for RAG operations
 │   ├── generation/
@@ -224,9 +224,8 @@ Create or update `rag_service/.env`:
 ENVIRONMENT=production
 PORT=8001
 HOST=0.0.0.0
-BACKEND_URL=http://localhost:8000
+# Shared between the backend and RAG service; do not expose to the browser
 RAG_INTERNAL_SECRET=rag-backend-secret-key-2026
-VERIFY_SESSIONS_WITH_BACKEND=true
 
 # Pinecone Serverless Hybrid Search
 PINECONE_API_KEY=<your-pinecone-api-key>
@@ -251,12 +250,6 @@ TOP_K=5
 CHUNK_SIZE=800
 CHUNK_OVERLAP=150
 ```
-
-For Render, set `BACKEND_URL` on the RAG service to the backend's reachable
-HTTPS origin (currently `https://ai-customer-backend-t3e5.onrender.com`). Do not
-use `http://backend:8000` there; that hostname exists only on the Docker Compose
-network. When verification is enabled, retrieval fails closed if the backend
-cannot be reached.
 
 ### 3. Supabase One-Time Database Setup
 
@@ -341,7 +334,7 @@ Once both servers are running:
 
 ## Testing & Quality Assurance
 
-The repository includes backend and RAG test suites covering schemas, routers, repositories, LLM calls, and inter-service session verification.
+The repository includes backend and RAG test suites covering schemas, routers, repositories, LLM calls, and shared-secret service authentication.
 
 Run all tests:
 ```bash
@@ -353,10 +346,10 @@ uv run pytest
 ```
 
 ### Key Test Coverage:
-* **`rag_service/tests/test_session_verification.py`**: Verifies that requests without `X-Session-ID` or with invalid backend tokens receive `401 Unauthorized`.
+* **`rag_service/tests/test_session_auth.py`**: Verifies that RAG rejects requests without a session ID or valid internal secret and accepts authenticated requests without a backend callback.
 * **`backend/tests/test_rag_client.py`**: Validates that `RAGServiceClient` correctly constructs headers and reports service errors.
 * **`backend/tests/test_screens.py`**: Ensures all 7 frontend screens serve clean HTML and redirect legacy `.html` requests via HTTP 307.
-* **`backend/tests/test_live_flow.py`**: End-to-end integration test validating session generation, RAG verification, and real-time coaching pipeline execution.
+* **`backend/tests/test_live_flow.py`**: End-to-end integration test validating session generation and the real-time coaching pipeline.
 
 ---
 
@@ -373,13 +366,7 @@ uv run pytest
          |    Headers: { X-Session-ID: "SES-...", X-Internal-Secret: "..." }
          v
 [RAG Service:8001]
-         |
-         | 3. GET /api/sessions/{session_id}/verify (Auth Validation)
-         v
-[Backend Service:8000] ---> Confirms session is active (200 OK)
-         |
-         v
-[RAG Service:8001]
+         | 3. Authenticates the shared secret; no backend callback
          | 4. Hybrid Search: NVIDIA Dense (1024d) + BM25 Sparse -> Pinecone
          | 5. Synthesize grounded context using Groq LLM
          v
