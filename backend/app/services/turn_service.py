@@ -22,7 +22,7 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
-HISTORY_TOKEN_LIMIT = 1000
+HISTORY_TOKEN_LIMIT = 15_000
 RECENT_HISTORY_TOKEN_BUDGET = 350
 RECENT_MESSAGE_LIMIT = 8
 
