@@ -22,7 +22,7 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 
-HISTORY_TOKEN_LIMIT = 15_000
+HISTORY_TOKEN_LIMIT = 4_000
 RECENT_HISTORY_TOKEN_BUDGET = 350
 RECENT_MESSAGE_LIMIT = 8
 
@@ -77,7 +77,16 @@ class TurnService:
         messages: List[Dict[str, Any]],
     ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
         session_data = session if isinstance(session, dict) else session.model_dump()
-        summary = str(session_data.get("conversation_summary") or "")
+        session_id = session_data.get("session_id")
+        if session_id:
+            # Supabase is the source of truth for each turn. Do not let a stale
+            # request object carry a previous summary or transcript into a prompt.
+            stored_session = self.session_repo.get_session(str(session_id))
+            if stored_session:
+                session_data = stored_session
+                messages = self.message_repo.get_messages_for_session(str(session_id))
+        summary = str(session_data.get("conversation_summary") or "")[:2_000]
+        session_data["conversation_summary"] = summary
         summarized_through_id = session_data.get("summary_through_message_id")
 
         pending_messages = messages
@@ -103,43 +112,13 @@ class TurnService:
                 break
             recent = candidate
 
-        older = pending_messages[: len(pending_messages) - len(recent)]
-        if not older:
-            if _estimated_tokens(pending_messages) <= HISTORY_TOKEN_LIMIT:
-                return session_data, pending_messages
-            # A single oversized turn can be summarized too; its full text remains
-            # in the messages table and is passed separately to the active agents.
-            older = pending_messages
-            recent = []
-
-        new_summary = await asyncio.to_thread(
-            self.llm_service.summarize_conversation_history,
-            summary,
-            older,
-        )
-        summary_through_id = older[-1].get("message_id")
-        session_id = session_data.get("session_id")
-        if session_id and summary_through_id:
-            updated = self.session_repo.update_session(
-                session_id,
-                {
-                    "conversation_summary": new_summary,
-                    "summary_through_message_id": summary_through_id,
-                },
-            )
-            if updated:
-                session_data = updated
-            else:
-                session_data["conversation_summary"] = new_summary
-                session_data["summary_through_message_id"] = summary_through_id
-        else:
-            session_data["conversation_summary"] = new_summary
-            session_data["summary_through_message_id"] = summary_through_id
-
+        # Keep the transcript in Supabase, but never send an oversized backlog
+        # back to Groq just to summarize it. Only recent turns and any existing
+        # per-session summary belong in the prompt.
         logger.info(
-            "Compacted conversation history for session %s to approximately %s tokens",
+            "Limited prompt history for session %s to approximately %s tokens",
             session_data.get("session_id"),
-            _estimated_tokens(recent, new_summary),
+            _estimated_tokens(recent, summary),
         )
         return session_data, recent
 
@@ -151,6 +130,11 @@ class TurnService:
         customer_simulation: Optional[CustomerSimulationOutput] = None,
     ) -> TurnOutput:
         session_data, compacted_history = await self.compact_history(session, history)
+        stored_history = self.message_repo.get_messages_for_session(
+            str(session_data.get("session_id") or "")
+        )
+        if stored_history:
+            history = stored_history
         message_id = str(customer_message["message_id"])
         customer_text = str(customer_message["message_text"])
         turn_number = sum(

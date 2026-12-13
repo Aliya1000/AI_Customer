@@ -51,7 +51,7 @@ An enterprise-grade, microservice-based customer support platform. During live c
    * Combines dense semantic vector retrieval via NVIDIA NIM (`nvidia/nemotron-3.5-embed-1b`, 1024 dimensions) with sparse keyword retrieval via BM25, dynamically scaled by alpha weighting (`alpha=0.5`).
 4. **Live LLM Inference**:
    * The customer simulator runs first. Sentiment analysis and knowledge recommendation then run concurrently for each customer message. Agent analysis, simulator replies, and coaching reports use configured live providers; knowledge search uses the RAG service. When a provider or retrieval service is unavailable, the request returns an error instead of generated sample content.
-   * Each customer turn stores the simulator output, sentiment result, and knowledge recommendation in separate fields. Conversation history remains in the messages table; after roughly 1,000 estimated tokens, older messages are summarized into session memory and recent messages stay in the prompt.
+   * Each customer turn stores the simulator output, sentiment result, and knowledge recommendation in separate fields. Conversation history remains in the messages table and is loaded by session ID for each turn. When history exceeds 4,000 estimated tokens, the prompt uses only up to about 350 tokens of recent messages plus any existing session summary; the full transcript stays in storage.
 5. **Multimodal Image Analysis**:
    * Customer-uploaded images are processed by the configured vision model. The endpoint returns extracted visual content; it does not claim a defect classification or warranty action.
 6. **Clean URL & Stale Cache Prevention**:

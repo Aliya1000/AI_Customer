@@ -230,14 +230,19 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    sessionSelector.innerHTML = sessions.map((s) =>
+    sessionSelector.innerHTML = '<option value="">Choose a session or start a new one</option>' + sessions.map((s) =>
       `<option value="${escapeHTML(s.session_id)}">${escapeHTML(s.session_id)} — ${escapeHTML(s.product_name)} (${escapeHTML(s.status)})</option>`
     ).join('');
 
-    if (!activeSessionId || !sessions.some((s) => s.session_id === activeSessionId)) {
-      activeSessionId = sessions[0].session_id;
-    }
+    if (!sessions.some((s) => s.session_id === activeSessionId)) activeSessionId = null;
     const activeSession = sessions.find((s) => s.session_id === activeSessionId);
+    if (!activeSession) {
+      setSessionStatus('none');
+      sessionSelector.value = '';
+      renderMessages([]);
+      renderTurnOutput(null);
+      return;
+    }
     setSessionStatus(activeSession?.status || 'active');
     sessionSelector.value = activeSessionId;
     await loadSession(activeSessionId);
